@@ -1,0 +1,1 @@
+genfscon sysfs /devices/platform/vehicle-dummy/extcon u:object_r:sysfs_extcon:s0

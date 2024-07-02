@@ -9,7 +9,7 @@ soong_config_module_type {
 
 soong_config_string_variable {
     name: "soc",
-    values: ["rk3588", "rk3568"],
+    values: ["rk3588", "rk3576", "rk3568"],
 }
 
 soong_config_string_variable {
@@ -36,17 +36,6 @@ rvcam_cc_defaults {
     name: "rvcam_defaults",
     cflags: [""],
     soong_config_variables: {
-        soc: {
-            rk3588: {
-                cflags: ["-DRK3588"],
-            },
-            rk3568: {
-                cflags: ["-DRK3568"],
-            },
-            conditions_default: {
-                cflags: ["-DRK3588"],
-            },
-        },
         board: {
             evb_v20: {
                 cflags: ["-DBOARD_EVB_V20"],
@@ -74,6 +63,26 @@ rvcam_cc_defaults {
             },
         },
     },
+}
+
+rvcam_cc_defaults {
+    name: "rvcam_soc_defaults",
+    soong_config_variables: {
+        soc: {
+            rk3588: {
+                cflags: ["-DRK3588"],
+            },
+            rk3576: {
+                cflags: ["-DRK3576"],
+            },
+            rk3568: {
+                cflags: ["-DRK3568"],
+            },
+            conditions_default: {
+                cflags: ["-DRK3588"],
+            },
+        },
+    }
 }
 
 rvcam_cc_defaults {

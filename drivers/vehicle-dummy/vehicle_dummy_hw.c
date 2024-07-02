@@ -1173,6 +1173,8 @@ static int vehicle_dummy_resume(struct device *dev)
 	if (device_may_wakeup(ddata->dev))
 		disable_irq_wake(ddata->irq);
 
+	schedule_delayed_work(&ddata->handler, msecs_to_jiffies(1000));
+
 	return 0;
 }
 #endif /* CONFIG_PM_SLEEP */

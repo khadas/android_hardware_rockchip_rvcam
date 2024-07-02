@@ -9,19 +9,51 @@
         <channels>
           <channel id="0" dev="/dev/video11">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_front</location>
+              <lensFacing>exterior_front</lensFacing>
+              <orientation roll="0.0" pitch="-0.0" yaw="0.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="1" dev="/dev/video12">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_rear</location>
+              <lensFacing>exterior_rear</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="180.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="2" dev="/dev/video13">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_left</location>
+              <lensFacing>exterior_left</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="90.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="3" dev="/dev/video14">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_right</location>
+              <lensFacing>exterior_right</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="-90.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
         </channels>
       </camera>
@@ -32,6 +64,14 @@
         <channels>
           <channel id="0" dev="/dev/video0">
             <cameraModel>X66</cameraModel>
+            <cameraParam>
+              <location>interior</location>
+              <lensFacing>interior_other</lensFacing>
+              <orientation roll="-180.0" pitch="0.0" yaw="0.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
             <stream id="0" format="BGR3" width="1920" height="1080" bufCnt="4"/>
           </channel>
         </channels>
@@ -40,6 +80,15 @@
     <inputMapping>
       <inputMap camId="0">
         <inputSrc cameraId="0" channelId="0" streamId="0"/>
+        <!-- using the corresponding parameters within the algorithm pipeline -->
+        <!-- <cameraParam>
+              <location>exterior_front</location>
+              <lensFacing>exterior_front</lensFacing>
+              <orientation roll="0.0" pitch="-0.0" yaw="0.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam> -->
       </inputMap>
       <inputMap camId="1">
         <inputSrc cameraId="0" channelId="1" streamId="0"/>
@@ -88,19 +137,51 @@
         <channels>
           <channel id="0" dev="/dev/video0">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_front</location>
+              <lensFacing>exterior_front</lensFacing>
+              <orientation roll="0.0" pitch="-0.0" yaw="0.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="1" dev="/dev/video1">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_rear</location>
+              <lensFacing>exterior_rear</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="180.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="2" dev="/dev/video2">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_left</location>
+              <lensFacing>exterior_left</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="90.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="3" dev="/dev/video3">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_right</location>
+              <lensFacing>exterior_right</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="-90.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
         </channels>
       </camera>
@@ -153,19 +234,51 @@
         <channels>
           <channel id="0" dev="/dev/video0">
             <cameraModel>AHD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1080" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_front</location>
+              <lensFacing>exterior_front</lensFacing>
+              <orientation roll="0.0" pitch="-0.0" yaw="0.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1080" bufCnt="4"/>
           </channel>
           <channel id="1" dev="/dev/video1">
             <cameraModel>AHD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1080" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_rear</location>
+              <lensFacing>exterior_rear</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="180.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1080" bufCnt="4"/>
           </channel>
           <channel id="2" dev="/dev/video2">
             <cameraModel>AHD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1080" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_left</location>
+              <lensFacing>exterior_left</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="90.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1080" bufCnt="4"/>
           </channel>
           <channel id="3" dev="/dev/video3">
             <cameraModel>AHD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1080" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_right</location>
+              <lensFacing>exterior_right</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="-90.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1080" bufCnt="4"/>
           </channel>
         </channels>
       </camera>
@@ -218,19 +331,51 @@
         <channels>
           <channel id="0" dev="/dev/video0">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_front</location>
+              <lensFacing>exterior_front</lensFacing>
+              <orientation roll="0.0" pitch="-0.0" yaw="0.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="1" dev="/dev/video1">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_rear</location>
+              <lensFacing>exterior_rear</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="180.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="2" dev="/dev/video2">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_left</location>
+              <lensFacing>exterior_left</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="90.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
           <channel id="3" dev="/dev/video3">
             <cameraModel>TXD</cameraModel>
-            <stream id="0" format="YUYV" width="1920" height="1440" bufCnt="4"/>
+            <cameraParam>
+              <location>exterior_right</location>
+              <lensFacing>exterior_right</lensFacing>
+              <orientation roll="0.0" pitch="0.0" yaw="-90.0"/>
+              <intrinsic fx="1000.0" fy="1000.0" cx="960.0" cy="720.0"/>
+              <fov hfov="62.6" vfov="50.9"/>
+              <distortion k1="-0.28" k2="0.07" p1="0.0005" p2="-0.0001" k3="0"/>
+            </cameraParam>
+            <stream id="0" format="NV16" width="1920" height="1440" bufCnt="4"/>
           </channel>
         </channels>
       </camera>
