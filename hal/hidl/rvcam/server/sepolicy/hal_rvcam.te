@@ -18,8 +18,8 @@ hal_client_domain(hal_rvcam_default, hal_configstore)
 allow hal_rvcam_default system_data_file:dir { search };
 allow hal_rvcam_default gpu_device:chr_file rw_file_perms;
 allow hal_rvcam_default gpu_device:dir search;
-allow hal_rvcam_default hal_rvcam_data_file:dir r_dir_perms;
-allow hal_rvcam_default hal_rvcam_data_file:file rw_file_perms;
+allow hal_rvcam_default hal_rvcam_data_file:dir rw_dir_perms;
+allow hal_rvcam_default hal_rvcam_data_file:file create_file_perms;
 allow hal_rvcam_default hal_rvcam_default:capability { sys_nice };
 
 get_prop(hal_rvcam_default, vendor_system_public_prop)
@@ -33,3 +33,10 @@ binder_call(hal_rvcam_default, hal_camera_default)
 binder_call(hal_camera_default, hal_rvcam_default)
 
 allow hal_rvcam_default rga_device:chr_file { read open ioctl write };
+
+allow cameraserver hal_rvcam_default:fd use;
+allow system_app hal_rvcam_default:fd use;
+allow surfaceflinger hal_rvcam_default:fd use;
+
+get_prop(hal_rvcam_default, vendor_system_public_prop);
+set_prop(hal_rvcam_default, vendor_system_public_prop);

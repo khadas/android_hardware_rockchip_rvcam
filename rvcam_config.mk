@@ -9,6 +9,7 @@ SOONG_CONFIG_rvcam += \
 	has_hal3 \
 	has_evs \
 	has_vhal \
+	android_version \
 	autcam_hal_version \
 	evs_hal_version \
 	vhal_hal_version \
@@ -37,10 +38,12 @@ ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 14)))
   SOONG_CONFIG_rvcam_autcam_hal_version ?= aidl_V1
   SOONG_CONFIG_rvcam_evs_hal_version ?= aidl_V1
   SOONG_CONFIG_rvcam_vhal_hal_version ?= aidl_V1
+  SOONG_CONFIG_rvcam_android_version ?= u
 else
   SOONG_CONFIG_rvcam_autcam_hal_version ?= hidl_2_4
   SOONG_CONFIG_rvcam_evs_hal_version ?= hidl_1_1
   SOONG_CONFIG_rvcam_vhal_hal_version ?= hidl_2_0
+  SOONG_CONFIG_rvcam_android_version ?= s
 endif
 
 ifeq (1,$(strip $(shell expr $(PLATFORM_SDK_VERSION) \>= 30)))

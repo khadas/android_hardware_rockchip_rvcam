@@ -9,3 +9,6 @@ allow hal_evs_default system_prop:file { getattr map };
 allow hal_evs_default hal_rvcam_hwservice:hwservice_manager { find };
 allow hal_evs_default property_socket:sock_file { write };
 allow hal_evs_default init:unix_stream_socket {connectto};
+
+get_prop(hal_rvcam_default, vendor_system_public_prop);
+set_prop(hal_rvcam_default, vendor_system_public_prop);
