@@ -20,7 +20,7 @@ SOONG_CONFIG_rvcam_board ?= evb_v22
 SOONG_CONFIG_rvcam_has_hal3 ?= true
 SOONG_CONFIG_rvcam_has_evs ?= true
 SOONG_CONFIG_rvcam_has_vhal ?= true
-SOONG_CONFIG_rvcam_has_fence ?= false
+SOONG_CONFIG_rvcam_has_fence ?= true
 
 ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3588)
 	SOONG_CONFIG_rvcam_soc ?= rk3588
