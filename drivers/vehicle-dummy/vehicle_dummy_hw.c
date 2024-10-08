@@ -128,6 +128,7 @@ static const unsigned int rvcam_vehicle_dummy_extcon_event_cables[] = {
 #endif
 
 extern void vehicle_hw_prop_ops_register(const struct hw_prop_ops *prop_ops);
+extern void vehicle_hw_prop_ops_unregister(void);
 extern void vehicle_hal_set_property(u16 prop, u8 index, u32 value, u32 param);
 static struct vehicle_dummy_drvdata *vehicle_dummy;
 static struct class *vehicle_dummy_class;
@@ -945,15 +946,19 @@ static void vehicle_dummy_work_func(struct work_struct *work)
 	}
 	dev_dbg(dev, "gear %u turn %u\n", ddata->gear_button,
 		 ddata->turn_button);
-	schedule_delayed_work(&ddata->handler, msecs_to_jiffies(1000));
+	if (ddata->type != VEHICLE_TYPE_DUMMY) {
+		schedule_delayed_work(&ddata->handler, msecs_to_jiffies(1000));
+	}
 }
 
 static irqreturn_t vehicle_dummy_irq_thread(int irq, void *_data)
 {
 	struct vehicle_dummy_drvdata *data = _data;
 
-	queue_delayed_work(system_power_efficient_wq, &data->handler,
-			   msecs_to_jiffies(5));
+	if (data->type != VEHICLE_TYPE_DUMMY) {
+		queue_delayed_work(system_power_efficient_wq, &data->handler,
+				   msecs_to_jiffies(5));
+	}
 
 	return IRQ_HANDLED;
 }
@@ -1147,8 +1152,26 @@ static int vehicle_dummy_hw_remove(struct platform_device *pdev)
 
 	if (ddata->type != VEHICLE_TYPE_DUMMY) {
 		free_irq(ddata->irq, ddata);
-		cancel_work_sync(&ddata->handler.work);
+		cancel_delayed_work_sync(&ddata->handler);
 	}
+	vehicle_hw_prop_ops_unregister();
+
+	device_remove_file(&pdev->dev, &dev_attr_recirc_on);
+	device_remove_file(&pdev->dev, &dev_attr_hvac_on);
+	device_remove_file(&pdev->dev, &dev_attr_auto_on);
+	device_remove_file(&pdev->dev, &dev_attr_ac_on);
+	device_remove_file(&pdev->dev, &dev_attr_defrost_right);
+	device_remove_file(&pdev->dev, &dev_attr_defrost_left);
+	device_remove_file(&pdev->dev, &dev_attr_fan_speed);
+	device_remove_file(&pdev->dev, &dev_attr_fan_direction);
+	device_remove_file(&pdev->dev, &dev_attr_temp_left);
+	device_remove_file(&pdev->dev, &dev_attr_temp_right);
+	device_remove_file(&pdev->dev, &dev_attr_gear);
+	device_remove_file(&pdev->dev, &dev_attr_power_req);
+	device_remove_file(&pdev->dev, &dev_attr_seat_temp_left);
+	device_remove_file(&pdev->dev, &dev_attr_seat_temp_right);
+	device_remove_file(&pdev->dev, &dev_attr_turn);
+
 	class_destroy(vehicle_dummy_class);
 
 	return 0;
@@ -1173,7 +1196,9 @@ static int vehicle_dummy_resume(struct device *dev)
 	if (device_may_wakeup(ddata->dev))
 		disable_irq_wake(ddata->irq);
 
-	schedule_delayed_work(&ddata->handler, msecs_to_jiffies(1000));
+	if (ddata->type != VEHICLE_TYPE_DUMMY) {
+		schedule_delayed_work(&ddata->handler, msecs_to_jiffies(1000));
+	}
 
 	return 0;
 }

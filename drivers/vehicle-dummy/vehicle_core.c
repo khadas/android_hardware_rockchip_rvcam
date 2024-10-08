@@ -72,6 +72,13 @@ void vehicle_hw_prop_ops_register(const struct hw_prop_ops *prop_ops)
 }
 EXPORT_SYMBOL_GPL(vehicle_hw_prop_ops_register);
 
+void vehicle_hw_prop_ops_unregister(void)
+{
+	if (vehicle_core)
+		vehicle_core->prop_ops = NULL;
+}
+EXPORT_SYMBOL_GPL(vehicle_hw_prop_ops_unregister);
+
 static int vehicle_send_message_core(u32 prop, u32 area, u32 value)
 {
 	if (vehicle_core && vehicle_core->prop_ops &&
