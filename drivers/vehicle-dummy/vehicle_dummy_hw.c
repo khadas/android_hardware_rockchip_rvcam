@@ -1197,7 +1197,7 @@ static int vehicle_dummy_resume(struct device *dev)
 		disable_irq_wake(ddata->irq);
 
 	if (ddata->type != VEHICLE_TYPE_DUMMY) {
-		schedule_delayed_work(&ddata->handler, msecs_to_jiffies(1000));
+		schedule_delayed_work(&ddata->handler, msecs_to_jiffies(10));
 	}
 
 	return 0;
