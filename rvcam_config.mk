@@ -10,6 +10,7 @@ SOONG_CONFIG_rvcam += \
 	has_evs \
 	has_vhal \
 	android_version \
+	kernel_version \
 	autcam_hal_version \
 	evs_hal_version \
 	vhal_hal_version \
@@ -21,18 +22,6 @@ SOONG_CONFIG_rvcam_has_hal3 ?= true
 SOONG_CONFIG_rvcam_has_evs ?= true
 SOONG_CONFIG_rvcam_has_vhal ?= true
 SOONG_CONFIG_rvcam_has_fence ?= true
-
-ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3588)
-	SOONG_CONFIG_rvcam_soc ?= rk3588
-endif
-
-ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3576)
-	SOONG_CONFIG_rvcam_soc ?= rk3576
-endif
-
-ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3568)
-	SOONG_CONFIG_rvcam_soc ?= rk3568
-endif
 
 ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 14)))
   SOONG_CONFIG_rvcam_autcam_hal_version ?= aidl_V1

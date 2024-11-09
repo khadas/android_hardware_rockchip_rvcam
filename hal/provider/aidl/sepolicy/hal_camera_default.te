@@ -1,1 +1,12 @@
 allow hal_camera_default hal_rvcam_hwservice:hwservice_manager { find };
+
+allow hal_camera_default sysfs_rpmsg_device:dir { read search open };
+allow hal_camera_default sysfs_rpmsg_device:file rw_file_perms;
+allow hal_camera_default sysfs_rpmsg_device:lnk_file r_file_perms;
+allow hal_camera_default sysfs_rpmsg_device:chr_file rw_file_perms;
+
+allow hal_camera_default dmabuf_system_heap_device:dir { search };
+allow hal_camera_default dmabuf_system_heap_device:chr_file rw_file_perms;
+allow hal_camera_default dmabuf_system_heap_device:lnk_file r_file_perms;
+
+set_prop(hal_camera_default, vendor_rvcam_prop)

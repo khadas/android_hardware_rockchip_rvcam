@@ -2,9 +2,31 @@ soong_config_module_type {
     name: "rvcam_cc_defaults",
     module_type: "cc_defaults",
     config_namespace: "rvcam",
-    variables: ["soc", "board", "autcam_hal_version", "evs_hal_version", "vhal_hal_version"],
-    bool_variables: ["has_evs", "has_hal3", "has_vhal", "has_hwjpeg", "has_fence"],
-    properties: ["cflags", "srcs", "enabled", "shared_libs"],
+    variables: [
+        "soc",
+        "board",
+        "android_version",
+        "kernel_version",
+        "autcam_hal_version",
+        "evs_hal_version",
+        "vhal_hal_version",
+    ],
+    bool_variables: [
+        "has_evs",
+        "has_hal3",
+        "has_vhal",
+        "has_hwjpeg",
+        "has_fence"
+    ],
+    properties: [
+        "cflags",
+        "srcs",
+        "enabled",
+        "shared_libs",
+        "export_shared_lib_headers",
+        "local_include_dirs",
+        "export_include_dirs",
+    ],
 }
 
 soong_config_string_variable {
@@ -30,6 +52,16 @@ soong_config_string_variable {
 soong_config_string_variable {
     name: "vhal_hal_version",
     values: ["hidl_2_0", "aidl_V1"],
+}
+
+soong_config_string_variable {
+    name: "android_version",
+    values: ["s", "u"],
+}
+
+soong_config_string_variable {
+    name: "kernel_version",
+    values: ["v4_19", "v5_10", "v6_1"],
 }
 
 rvcam_cc_defaults {
@@ -99,6 +131,17 @@ rvcam_cc_defaults {
     name: "rvcam_fence_defaults",
     soong_config_variables: {
         has_fence: {
+            shared_libs: ["libsync"],
+            cflags: ["-DHAS_FENCE"],
+        },
+    }
+}
+
+rvcam_cc_defaults {
+    name: "rvcam_fence_srcs_defaults",
+    soong_config_variables: {
+        has_fence: {
+            srcs: ["fence.cc"],
             shared_libs: ["libsync"],
             cflags: ["-DHAS_FENCE"],
         },
@@ -184,6 +227,66 @@ rvcam_cc_defaults {
             },
             hidl_2_0: {
                 enabled: false,
+            },
+        },
+    },
+}
+
+rvcam_cc_defaults {
+    name: "rvcam_u_defaults",
+    soong_config_variables: {
+        android_version: {
+            s: {
+                enabled: false,
+            },
+            u: {
+                enabled: true,
+            },
+        },
+    },
+}
+
+rvcam_cc_defaults {
+    name: "rvcam_s_defaults",
+    soong_config_variables: {
+        android_version: {
+            s: {
+                enabled: true,
+            },
+            u: {
+                enabled: false,
+            },
+        },
+    },
+}
+
+rvcam_cc_defaults {
+    name: "rvcam_wrapper_srcs_defaults",
+    soong_config_variables: {
+        android_version: {
+            u: {
+                shared_libs: ["librvcam_remote"],
+                export_shared_lib_headers: ["librvcam_remote"],
+            },
+        },
+    }
+}
+
+rvcam_cc_defaults {
+    name: "kernel_headers_defaults",
+    soong_config_variables: {
+        kernel_version: {
+            v4_19: {
+                local_include_dirs: ["4_19/include"],
+                export_include_dirs: ["4_19/include"],
+            },
+            v5_10: {
+                local_include_dirs: ["5_10/include"],
+                export_include_dirs: ["5_10/include"],
+            },
+            v6_1: {
+                local_include_dirs: ["6_1/include"],
+                export_include_dirs: ["6_1/include"],
             },
         },
     },

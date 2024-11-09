@@ -1,6 +1,30 @@
 # Rockchip Vehicle Camera Packages
 ifeq ($(strip $(BOARD_CAMERA_SUPPORT_AUTOMOTIVE)), true)
 
+ifeq ($(strip $(PRODUCT_KERNEL_VERSION)), 6.1)
+	SOONG_CONFIG_rvcam_kernel_version ?= v6_1
+endif
+
+ifeq ($(strip $(PRODUCT_KERNEL_VERSION)), 5.10)
+	SOONG_CONFIG_rvcam_kernel_version ?= v5_10
+endif
+
+ifeq ($(strip $(PRODUCT_KERNEL_VERSION)), 4.19)
+	SOONG_CONFIG_rvcam_kernel_version ?= v4_19
+endif
+
+ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3588)
+	SOONG_CONFIG_rvcam_soc ?= rk3588
+endif
+
+ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3576)
+	SOONG_CONFIG_rvcam_soc ?= rk3576
+endif
+
+ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3568)
+	SOONG_CONFIG_rvcam_soc ?= rk3568
+endif
+
 # RVCAM middleware packages
 ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 14)))
 PRODUCT_COPY_FILES += \
@@ -22,6 +46,22 @@ PRODUCT_PACKAGES += \
 PRODUCT_PRODUCT_PROPERTIES += persist.vendor.rockchip.rvcam.loglevel=1
 
 include hardware/rockchip/rvcam/hal/hidl/rvcam/server/sepolicy.mk
+
+# RVCAM wrapper for multi-system
+PRODUCT_PACKAGES += \
+    librvcam_wrapper
+
+include hardware/rockchip/rvcam/rvcam_wrapper/sepolicy.mk
+
+ifdef BOARD_ROCKCHIP_VEHICLE_MOS
+    ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
+        PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=remote
+    else
+        PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=hidl
+    endif
+else
+    PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=hidl
+endif
 
 # EVS packages
 ifeq ($(strip $(SOONG_CONFIG_rvcam_has_evs)), true)
@@ -90,20 +130,16 @@ PRODUCT_PACKAGES += \
     android.hardware.automotive.vehicle@V1-rvcam-service
 
 include hardware/rockchip/rvcam/hal/vehicle/aidl/sepolicy/vhal.mk
-
-BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/6.1/vehicle-core.ko
-BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/6.1/vehicle-dummy-hw.ko
-
 else
 PRODUCT_PACKAGES += \
     android.hardware.automotive.vehicle@2.0-rvcam-service
 
 include hardware/rockchip/rvcam/hal/vehicle/2.0/sepolicy/vhal.mk
-
-BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/5.10/vehicle-core.ko
-BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/5.10/vehicle-dummy-hw.ko
-
 endif
+
+BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/$(PRODUCT_KERNEL_VERSION)/vehicle-core.ko
+BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/$(PRODUCT_KERNEL_VERSION)/vehicle-dummy-hw.ko
+
 endif
 
 endif

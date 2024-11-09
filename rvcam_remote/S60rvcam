@@ -1,0 +1,43 @@
+#!/bin/sh
+
+SERVER_PATH="/usr/bin/rvcam_remote_server"
+LOG_FILE="/var/log/rvcam.log"
+
+start_rvcam_server() {
+    "$SERVER_PATH" &>"$LOG_FILE" &
+}
+
+stop_rvcam_server() {
+    killall rvcam_remote_server
+}
+
+case "$1" in
+    start)
+        echo -n "Starting rvcam_remote_server... "
+        start_rvcam_server
+        echo "done."
+        ;;
+    stop)
+        echo -n "Stopping rvcam_remote_server... "
+        stop_rvcam_server || true
+        echo "done."
+        ;;
+    restart|reload)
+        echo -n "Stopping rvcam_remote_server... "
+        stop_rvcam_server
+
+        while pgrep -x rvcam_remote_server >/dev/null; do
+            sleep 0.1
+        done
+        echo "done."
+
+        echo -n "Starting rvcam_remote_server... "
+        start_rvcam_server
+        echo "done."
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|reload}"
+        exit 1
+esac
+
+exit 0

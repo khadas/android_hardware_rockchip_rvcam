@@ -48,7 +48,7 @@
             <!-- image size larger than the last entry will not be supported-->
         </FpsList>
         <!-- orientation -->
-        <Orientation  degree="90"/>
+        <Orientation  degree="0"/>
         <BufferManager enabled="false"/>
         <HalBufferTransfer enabled="true"/>
     </Device>

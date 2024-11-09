@@ -1,0 +1,28 @@
+cc_prebuilt_library {
+    name: "librvcam_wrapper",
+    defaults: ["rvcam_wrapper_srcs_defaults"],
+    proprietary: true,
+    vendor: true,
+    compile_multilib: "both",
+    multilib: {
+        lib64: {
+            srcs: ["vendor/lib64/librvcam_wrapper.so"],
+        },
+        lib32: {
+            srcs: ["vendor/lib/librvcam_wrapper.so"],
+        },
+    },
+    shared_libs: [
+        "vendor.rockchip.automotive.camera.rvcam@1.0",
+        "libbase",
+        "libcutils",
+        "libutils",
+        "libhidlbase",
+        "librvcam",
+        "librvcam_client@1.0",
+    ],
+    strip: {
+        none: true,
+    },
+    check_elf_files: false
+}
