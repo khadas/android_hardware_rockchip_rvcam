@@ -15,7 +15,8 @@ SOONG_CONFIG_rvcam += \
 	evs_hal_version \
 	vhal_hal_version \
 	has_hwjpeg \
-	has_fence
+	has_fence \
+	is_mos
 
 SOONG_CONFIG_rvcam_board ?= evb_v22
 SOONG_CONFIG_rvcam_has_hal3 ?= true

@@ -16,7 +16,8 @@ soong_config_module_type {
         "has_hal3",
         "has_vhal",
         "has_hwjpeg",
-        "has_fence"
+        "has_fence",
+        "is_mos"
     ],
     properties: [
         "cflags",
@@ -62,6 +63,11 @@ soong_config_string_variable {
 soong_config_string_variable {
     name: "kernel_version",
     values: ["v4_19", "v5_10", "v6_1"],
+}
+
+soong_config_string_variable {
+    name: "system_version",
+    values: ["mos"],
 }
 
 rvcam_cc_defaults {
@@ -263,13 +269,20 @@ rvcam_cc_defaults {
 rvcam_cc_defaults {
     name: "rvcam_wrapper_srcs_defaults",
     soong_config_variables: {
-        android_version: {
-            u: {
-                shared_libs: ["librvcam_remote"],
-                export_shared_lib_headers: ["librvcam_remote"],
-            },
+        is_mos: {
+            shared_libs: ["librvcam_remote"],
+            export_shared_lib_headers: ["librvcam_remote"],
         },
     }
+}
+
+rvcam_cc_defaults {
+    name: "rvcam_mos_defaults",
+    soong_config_variables: {
+        is_mos: {
+            enabled: true,
+        },
+    },
 }
 
 rvcam_cc_defaults {

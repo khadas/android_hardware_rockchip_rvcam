@@ -25,6 +25,12 @@ ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3568)
 	SOONG_CONFIG_rvcam_soc ?= rk3568
 endif
 
+ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
+	SOONG_CONFIG_rvcam_is_mos ?= true
+else
+	SOONG_CONFIG_rvcam_is_mos ?= false
+endif
+
 # RVCAM middleware packages
 ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 14)))
 PRODUCT_COPY_FILES += \
@@ -53,12 +59,8 @@ PRODUCT_PACKAGES += \
 
 include hardware/rockchip/rvcam/rvcam_wrapper/sepolicy.mk
 
-ifdef BOARD_ROCKCHIP_VEHICLE_MOS
-    ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
-        PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=remote
-    else
-        PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=hidl
-    endif
+ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
+    PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=remote
 else
     PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=hidl
 endif

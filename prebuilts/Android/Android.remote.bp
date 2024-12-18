@@ -1,6 +1,6 @@
 cc_prebuilt_library {
     name: "librvcam_remote",
-    defaults: ["rvcam_u_defaults"],
+    defaults: ["rvcam_mos_defaults"],
     proprietary: true,
     vendor: true,
     compile_multilib: "both",
