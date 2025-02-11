@@ -120,9 +120,6 @@ include hardware/rockchip/rvcam/hal/provider/2.4/sepolicy.mk
 
 endif
 
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/hal/provider/config/automotive_camera_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/automotive_camera_config.xml
-
 endif
 
 # VHAL pacakges

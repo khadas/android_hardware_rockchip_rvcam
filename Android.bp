@@ -278,6 +278,7 @@ rvcam_cc_defaults {
 
 rvcam_cc_defaults {
     name: "rvcam_mos_defaults",
+    enabled: false,
     soong_config_variables: {
         is_mos: {
             enabled: true,

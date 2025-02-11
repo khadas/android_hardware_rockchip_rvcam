@@ -1,0 +1,173 @@
+//
+// Copyright (C) 2020 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+
+cc_library_shared {
+    name: "android.hardware.camera.provider-V1-automotive-impl",
+    defaults: ["hidl_defaults", "rvcam_autcam_aidl_defaults"],
+    proprietary: true,
+    srcs: [
+        "AutomotiveCameraProvider.cpp",
+    ],
+    shared_libs: [
+        "android.hardware.camera.common-V1-ndk",
+        "android.hardware.camera.device-V2-ndk",
+        "android.hardware.camera.provider-V2-ndk",
+        "android.hardware.graphics.mapper@2.0",
+        "android.hardware.graphics.mapper@3.0",
+        "android.hardware.graphics.mapper@4.0",
+        "android.hidl.allocator@1.0",
+        "android.hidl.memory@1.0",
+        "camera.device-automotive-impl",
+        "libbinder_ndk",
+        "libcamera_metadata",
+        "libcutils",
+        "libfmq",
+        "libhardware",
+        "libhidlbase",
+        "liblog",
+        "libtinyxml2",
+        "libutils",
+        "librvcam",
+        "librvcam_wrapper",
+        "vendor.rockchip.automotive.camera.rvcam@1.0",
+    ],
+    static_libs: [
+        "android.hardware.camera.common@1.0-helper",
+    ],
+    export_include_dirs: ["."],
+    header_libs: [
+        "librvcam_headers",
+        "librvcam_api_headers",
+    ],
+    cflags: [
+        "-Wno-error",
+    ],
+}
+
+cc_defaults {
+    name: "camera_automotive_service_defaults",
+    defaults: ["hidl_defaults", "rvcam_autcam_aidl_defaults"],
+    proprietary: true,
+    relative_install_path: "hw",
+    srcs: ["automotive-service.cpp"],
+    compile_multilib: "first",
+    shared_libs: [
+        "android.hardware.camera.common-V1-ndk",
+        "android.hardware.camera.device-V2-ndk",
+        "android.hardware.camera.provider-V2-ndk",
+        "android.hardware.camera.provider-V1-automotive-impl",
+        "android.hardware.graphics.mapper@2.0",
+        "android.hardware.graphics.mapper@3.0",
+        "android.hardware.graphics.mapper@4.0",
+        "android.hidl.allocator@1.0",
+        "android.hidl.memory@1.0",
+        "camera.device-automotive-impl",
+        "libbinder_ndk",
+        "libcamera_metadata",
+        "libcutils",
+        "libfmq",
+        "libhardware",
+        "libhidlbase",
+        "liblog",
+        "libtinyxml2",
+        "libutils",
+        "librvcam",
+        "librvcam_wrapper",
+        "vendor.rockchip.automotive.camera.rvcam@1.0",
+    ],
+    static_libs: [
+        "android.hardware.camera.common@1.0-helper",
+    ],
+    header_libs: [
+        "librvcam_headers",
+        "librvcam_api_headers",
+    ],
+}
+
+cc_binary {
+    name: "android.hardware.camera.provider-V1-automotive-service",
+    defaults: ["camera_automotive_service_defaults", "rvcam_autcam_aidl_defaults"],
+    init_rc: ["android.hardware.camera.provider-V1-automotive-service.rc"],
+    vintf_fragments: ["android.hardware.camera.provider-V1-automotive.xml"],
+}
+
+cc_binary {
+    name: "android.hardware.camera.provider-V1-automotive-service-lazy",
+    overrides: ["android.hardware.camera.provider-V1-automotive-service"],
+    defaults: ["camera_automotive_service_defaults", "rvcam_autcam_aidl_defaults"],
+    init_rc: ["android.hardware.camera.provider-V1-automotive-service-lazy.rc"],
+    vintf_fragments: ["android.hardware.camera.provider-V1-automotive.xml"],
+    cflags: ["-DLAZY_SERVICE"],
+}
+
+cc_library_shared {
+    name: "camera.device-automotive-impl",
+    defaults: ["hidl_defaults", "rvcam_autcam_aidl_defaults", "rvcam_hwjpeg_defaults"],
+    proprietary: true,
+    srcs: [
+        "AutomotiveCameraDevice.cpp",
+        "AutomotiveCameraDeviceSession.cpp",
+        "AutomotiveCameraOfflineSession.cpp",
+        "AutomotiveCameraUtils.cpp",
+        "convert.cpp",
+    ],
+    shared_libs: [
+        "android.hardware.camera.common-V1-ndk",
+        "android.hardware.camera.device-V2-ndk",
+        "android.hardware.graphics.common-V4-ndk",
+        "android.hardware.graphics.mapper@2.0",
+        "android.hardware.graphics.mapper@3.0",
+        "android.hardware.graphics.mapper@4.0",
+        "android.hidl.allocator@1.0",
+        "android.hidl.memory@1.0",
+        "libbinder_ndk",
+        "libcamera_metadata",
+        "libcutils",
+        "libexif",
+        "libfmq",
+        "libgralloctypes",
+        "libhardware",
+        "libhidlbase",
+        "libhidlmemory",
+        "libjpeg",
+        "liblog",
+        "libsync",
+        "libtinyxml2",
+        "libutils",
+        "libyuv",
+        "librvcam",
+        "librvcam_wrapper",
+        "vendor.rockchip.automotive.camera.rvcam@1.0",
+        "librga",
+    ],
+    static_libs: [
+        "android.hardware.camera.common@1.0-helper",
+        "libaidlcommonsupport",
+    ],
+    header_libs: [
+        "media_plugin_headers",
+        "librvcam_headers",
+        "librvcam_api_headers",
+    ],
+    required: [
+        "automotive_camera_config.xml",
+    ],
+    export_include_dirs: ["."],
+    cflags: [
+        "-Wno-error",
+    ],
+    min_sdk_version: "29",
+}
