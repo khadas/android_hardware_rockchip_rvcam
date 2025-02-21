@@ -142,3 +142,13 @@ BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/$(PRODU
 endif
 
 endif
+
+
+# RVCAM remote rvc test
+ifeq ($(strip $(SOONG_CONFIG_rvcam_has_rvc)), true)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/examples/rvcam_remote_rvc_test/init.rvcam_remote_rvc_test.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.rvcam_remote_rvc_test.rc
+PRODUCT_PACKAGES += \
+    rvcam_remote_rvc_test
+include hardware/rockchip/rvcam/examples/rvcam_remote_rvc_test/sepolicy.mk
+endif

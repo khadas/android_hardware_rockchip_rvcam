@@ -3,6 +3,7 @@ service evs_rvcam_driver /vendor/bin/hw/android.hardware.automotive.evs-rvcam
     priority -20
     user graphics
     group automotive_evs camera system
+    ioprio rt 0
     onrestart restart cardisplayproxyd
     onrestart restart evsmanagerd
     disabled

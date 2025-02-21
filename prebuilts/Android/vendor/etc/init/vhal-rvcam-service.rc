@@ -2,3 +2,4 @@ service vendor.vehicle-hal-rvcam /vendor/bin/hw/android.hardware.automotive.vehi
     class early_hal
     user vehicle_network
     group system inet
+    ioprio rt 0

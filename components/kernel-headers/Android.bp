@@ -1,0 +1,5 @@
+cc_library_headers {
+    name: "RvcamKernelHeaders",
+    vendor_available: true,
+    defaults: ["kernel_headers_defaults"],
+}

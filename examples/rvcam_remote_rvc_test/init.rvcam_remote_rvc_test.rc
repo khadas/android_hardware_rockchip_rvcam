@@ -1,0 +1,9 @@
+on init
+    start rvcam_remote_rvc_test
+    setprop vendor.hwc.reserved_plane_name Esmart1-win0
+
+service rvcam_remote_rvc_test vendor/bin/rvcam_remote_rvc_test
+    class main
+    user root
+    group root
+    oneshot

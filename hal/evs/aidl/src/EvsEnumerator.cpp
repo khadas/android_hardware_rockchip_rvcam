@@ -66,7 +66,7 @@ using ::ndk::ScopedAStatus;
 using std::chrono_literals::operator""s;
 
 // Constants
-constexpr std::chrono::seconds kEnumerationTimeout = 10s;
+constexpr std::chrono::seconds kEnumerationTimeout = 15s;
 constexpr std::string_view kDevicePath = "/dev/";
 constexpr std::string_view kPrefix = "video";
 constexpr size_t kEventBufferSize = 512;
@@ -946,6 +946,7 @@ int EvsEnumerator::evsRvcamQueryInputs() {
                 sCameraList.emplace(camera_name, cam);
                 captureCount++;
             }
+            sCameraSignal.notify_all();
         }
     }
     LOG(ERROR) << "Found " << captureCount << " qualified video capture devices found";
@@ -981,6 +982,7 @@ void EvsEnumerator::evsRvcamEventCallbackImpl(int stream_id, rvcam_event_t event
                 this->notifyDeviceStatusChange(deviceName, DeviceStatusType::CAMERA_NOT_AVAILABLE);
             }
         }
+        sCameraSignal.notify_all();
     }
 }
 }  // namespace aidl::android::hardware::automotive::evs::implementation

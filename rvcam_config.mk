@@ -23,6 +23,7 @@ SOONG_CONFIG_rvcam_has_hal3 ?= true
 SOONG_CONFIG_rvcam_has_evs ?= true
 SOONG_CONFIG_rvcam_has_vhal ?= true
 SOONG_CONFIG_rvcam_has_fence ?= true
+SOONG_CONFIG_rvcam_has_rvc ?= false
 
 ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 14)))
   SOONG_CONFIG_rvcam_autcam_hal_version ?= aidl_V1

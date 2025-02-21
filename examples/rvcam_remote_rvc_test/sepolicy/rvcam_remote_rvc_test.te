@@ -1,0 +1,12 @@
+type rvcam_remote_rvc_test, domain;
+type rvcam_remote_rvc_test_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(rvcam_remote_rvc_test)
+
+allow rvcam_remote_rvc_test sysfs_rpmsg_device:dir { read search open };
+allow rvcam_remote_rvc_test sysfs_rpmsg_device:file rw_file_perms;
+allow rvcam_remote_rvc_test sysfs_rpmsg_device:lnk_file r_file_perms;
+allow rvcam_remote_rvc_test sysfs_rpmsg_device:chr_file rw_file_perms;
+
+allow rvcam_remote_rvc_test dmabuf_system_heap_device:dir { search };
+allow rvcam_remote_rvc_test dmabuf_system_heap_device:chr_file rw_file_perms;
+allow rvcam_remote_rvc_test dmabuf_system_heap_device:lnk_file r_file_perms;

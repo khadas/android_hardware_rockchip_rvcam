@@ -1,0 +1,25 @@
+cc_binary{
+    name : "rvcam_remote_rvc_test",
+    soc_specific: true,
+    vendor: true,
+    srcs : [
+        "rvcam_remote_rvc_test.cc",
+    ],
+
+    shared_libs : [
+        "libbase",
+        "libcutils",
+        "libutils",
+        "liblog",
+        "libdrm",
+        "librvcam",
+        "librvcam_wrapper",
+    ],
+
+    header_libs: [
+        "librvcam_headers",
+        "librvcam_api_headers",
+    ],
+
+    cflags : [ "-Wall", "-Wno-unused-parameter", "-Wno-unused-function" ],
+}
