@@ -39,22 +39,28 @@ include(GNUInstallDirs)
 
 find_package(Threads REQUIRED)
 
-find_package(librga REQUIRED)
+find_package(librga QUIET)
 if (librga_FOUND)
     add_compile_options(${LIBRGA_CFLAGS})
     add_compile_options(-DRVCAM_ENABLE_RGA=1)
 endif()
 
-find_package(libdrm REQUIRED)
+find_package(libdrm QUIET)
 if (libdrm_FOUND)
     add_compile_options(${LIBDRM_CFLAGS})
     add_compile_options(-DRVCAM_ENABLE_DRM=1)
 endif()
 
-find_package(liberpc REQUIRED)
+find_package(liberpc QUIET)
 if (liberpc_FOUND)
     add_compile_options(${LIBERPC_CFLAGS})
     add_compile_options(-DRVCAM_ENABLE_ERPC=1)
+endif()
+
+find_package(tinyxml2 QUIET)
+if (tinyxml2_FOUND)
+    add_compile_options(${tinyxml2_CFLAGS})
+    add_compile_options(-DRVCAM_ENABLE_TINYXML2=1)
 endif()
 
 include(CXXFeatureCheck)
@@ -75,17 +81,18 @@ if(NOT BUILD_IN_RVCAM)
     set(CMAKE_INSTALL_SYSCONFDIR "/etc" CACHE PATH "buildroot" FORCE)
 endif()
 
-add_library(librvcam SHARED IMPORTED)
-set_target_properties(librvcam PROPERTIES
+add_library(rvcam SHARED IMPORTED)
+set_target_properties(rvcam PROPERTIES
     IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/prebuilts/Linux/usr/lib/librvcam.so
 )
 
-add_library(librvcam_remote SHARED IMPORTED)
-set_target_properties(librvcam_remote PROPERTIES
+add_library(rvcam_remote SHARED IMPORTED)
+set_target_properties(rvcam_remote PROPERTIES
     IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/prebuilts/Linux/usr/lib/librvcam_remote.so
 )
 
 add_subdirectory(components)
 add_subdirectory(prebuilts)
 add_subdirectory(rvcam_remote)
+add_subdirectory(api)
 add_subdirectory(examples)

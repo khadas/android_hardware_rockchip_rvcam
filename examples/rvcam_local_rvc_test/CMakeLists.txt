@@ -11,11 +11,17 @@
 add_executable(rvcam_local_rvc_test
     rvcam_local_rvc_test.cc
     )
-target_link_libraries(rvcam_local_rvc_test liberpc::liberpc libdrm::libdrm tinyxml2)
-target_link_libraries(rvcam_local_rvc_test rvcam rvcam_remote)
+target_link_libraries(rvcam_local_rvc_test
+    PUBLIC
+    liberpc::liberpc
+    libdrm::libdrm
+    tinyxml2::tinyxml2
+    rvcam_remote
+    rvcam
+    rvcam_headers
+    rvcam_api_headers)
 target_include_directories(rvcam_local_rvc_test
     PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../api/include>
     )
 install(TARGETS rvcam_local_rvc_test RUNTIME DESTINATION bin)

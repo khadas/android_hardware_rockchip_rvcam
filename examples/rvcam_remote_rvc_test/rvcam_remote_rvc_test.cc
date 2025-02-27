@@ -90,7 +90,6 @@ GrallocFrameBufferAllocator g_allocator{};
 std::array<std::unique_ptr<FrameBuffer>, BUFFER_NUM> g_buffers{nullptr};
 static rvcam_hndl_t g_handle{nullptr};
 static ::rockchip::rvcam::Thread g_thread1{};
-static ::rockchip::rvcam::Thread g_thread2{};
 
 struct plane_prop {
     int crtc_id;
@@ -426,15 +425,14 @@ static void cleanup_resources() {
         g_thread1.stop();
         g_thread1.join();
     }
-    if (!g_thread2.stopped()) {
-        g_thread2.stop();
-        g_thread2.join();
-    }
 
     // Stop and close rvcam
     if (g_handle) {
         rvcam_stop(g_handle);
         rvcam_close(g_handle);
+    }
+    for (auto& buffer : g_buffers) {
+        buffer.reset();
     }
 
     // Cleanup DRM resources
@@ -674,81 +672,67 @@ int main(int argc, char** argv) {
     g_streaming = true;
     g_thread1.start([&]() mutable -> void {
         rvcam_frame_info_t info{};
-        uint64_t idx = 0;
+        uint64_t cookies = 0;
         while (g_streaming) {
             auto get_ret = rvcam_get_frame(g_handle, &info, 100, 0);
-            if (get_ret == OK && info.idx != 0) {
+            if (get_ret == OK) {
                 auto it = g_dumbs.find(info.idx);
-                if (it != g_dumbs.end()) {
+                if (it != g_dumbs.end() && info.idx < BUFFER_NUM) {
                     std::unique_lock<std::mutex> lk(g_buffer_mutex);
-                    idx = info.idx;
-                    g_buffer_queue.push_back(idx);
+                    cookies = info.idx;
+
+                    ImageBuffer dst{};
+                    dst.fd = g_dumbs.at(cookies).fd;
+                    dst.format = CAPTURE_IMAGE_RVCAM_FORMAT;
+                    dst.width = g_dumbs.at(cookies).width;
+                    dst.height = g_dumbs.at(cookies).height;
+                    dst.wstride = g_dumbs.at(cookies).width;
+                    dst.hstride = g_dumbs.at(cookies).height;
+                    auto src = dst;
+                    src.fd = reinterpret_cast<GrallocFrameBuffer*>(g_buffers.at(cookies).get())
+                                     ->plane()
+                                     ->fd.Get();
+                    src.format = g_buffers.at(cookies).get()->fourcc();
+                    src.width = g_buffers.at(cookies).get()->width();
+                    src.height = g_buffers.at(cookies).get()->height();
+                    src.wstride = g_buffers.at(cookies).get()->stride();
+                    src.hstride = g_buffers.at(cookies).get()->height();
+                    auto opt = ImageOperator<RgaImageOperator>();
+                    if (OK != opt.cvtcolor(src, dst, src.format, dst.format, 0, 1)) {
+                        LOG_ERROR("rvcam_test", "failed to RGA cvtcolor");
+                        continue;
+                    }
+
+                    rvcam_release_frame(g_handle, cookies);
+
+                    if (primary_plane.get()) {
+                        err = drmCommit(g_drm, primary_plane.get(), primary_plane_prop, crtc.get(),
+                                        g_dumbs.at(cookies).fb_id, g_dumbs.at(cookies).width,
+                                        g_dumbs.at(cookies).height, 0, 0);
+                        if (err) {
+                            LOG_ERROR("rvcam_test", "failed to commit primary plane");
+                        }
+                    } else if (overlay_plane.get()) {
+                        err = drmCommit(g_drm, overlay_plane.get(), overlay_plane_prop, crtc.get(),
+                                        g_dumbs.at(cookies).fb_id, g_dumbs.at(cookies).width,
+                                        g_dumbs.at(cookies).height, 0, 0);
+                        if (err) {
+                            LOG_ERROR("rvcam_test", "failed to commit overlay plane");
+                        }
+                    } else {
+                        LOG_ERROR("rvcam_test", "failed to find primary or overlay plane");
+                        g_streaming = false;
+                    }
+
+                    static bool is_dump = false;
+                    if (!is_dump) {
+                        LOG_INFO("rvcam_test", "first frame start time %lld ms",
+                                 ::android::elapsedRealtime());
+                        is_dump = true;
+                    }
                 }
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        }
-    });
-    g_thread2.start([&]() mutable -> void {
-        while (g_streaming) {
-            std::unique_lock<std::mutex> lk(g_buffer_mutex);
-            if (!g_buffer_queue.empty()) {
-                uint64_t cookies = g_buffer_queue.front();
-                g_buffer_queue.pop_front();
-                if (cookies < 0) {
-                    LOG_ERROR("rvcam_test", "invalid buffer cookies %ld", cookies);
-                    continue;
-                }
-
-                ImageBuffer dst{};
-                dst.fd = g_dumbs.at(cookies).fd;
-                dst.format = CAPTURE_IMAGE_RVCAM_FORMAT;
-                dst.width = g_dumbs.at(cookies).width;
-                dst.height = g_dumbs.at(cookies).height;
-                dst.wstride = g_dumbs.at(cookies).width;
-                dst.hstride = g_dumbs.at(cookies).height;
-                auto src = dst;
-                src.fd = reinterpret_cast<GrallocFrameBuffer*>(g_buffers.at(cookies).get())
-                                 ->plane()
-                                 ->fd.Get();
-                src.format = g_buffers.at(cookies).get()->fourcc();
-                src.width = g_buffers.at(cookies).get()->width();
-                src.height = g_buffers.at(cookies).get()->height();
-                src.wstride = g_buffers.at(cookies).get()->stride();
-                src.hstride = g_buffers.at(cookies).get()->height();
-                auto opt = ImageOperator<RgaImageOperator>();
-                if (OK != opt.cvtcolor(src, dst, src.format, dst.format, 0, 1)) {
-                    LOG_ERROR("rvcam_test", "failed to RGA cvtcolor");
-                    continue;
-                }
-
-                rvcam_release_frame(g_handle, cookies);
-
-                if (primary_plane.get()) {
-                    err = drmCommit(g_drm, primary_plane.get(), primary_plane_prop, crtc.get(),
-                                    g_dumbs.at(cookies).fb_id, g_dumbs.at(cookies).width,
-                                    g_dumbs.at(cookies).height, 0, 0);
-                    if (err) {
-                        LOG_ERROR("rvcam_test", "failed to commit primary plane");
-                    }
-                } else if (overlay_plane.get()) {
-                    err = drmCommit(g_drm, overlay_plane.get(), overlay_plane_prop, crtc.get(),
-                                    g_dumbs.at(cookies).fb_id, g_dumbs.at(cookies).width,
-                                    g_dumbs.at(cookies).height, 0, 0);
-                    if (err) {
-                        LOG_ERROR("rvcam_test", "failed to commit overlay plane");
-                    }
-                } else {
-                    LOG_ERROR("rvcam_test", "failed to find primary or overlay plane");
-                    g_streaming = false;
-                }
-
-                static bool is_dump = false;
-                if (!is_dump) {
-                    LOG_INFO("rvcam_test", "first frame start time %lld ms",
-                             ::android::elapsedRealtime());
-                    is_dump = true;
-                }
-            }
         }
     });
 
