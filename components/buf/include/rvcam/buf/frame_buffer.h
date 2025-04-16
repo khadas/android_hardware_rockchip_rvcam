@@ -1,6 +1,6 @@
 /*
  *
- * Copyright (C) 2019-2024 Rockchip Electronics Co., Ltd. All Rights Reserved.
+ * Copyright (C) 2019-2025 Rockchip Electronics Co., Ltd. All Rights Reserved.
  *
  * This source code is protected under international copyright law.  All rights
  * reserved and protected by the copyright holders.
@@ -21,6 +21,7 @@
 
 #include <rvcam/base/export.h>
 #include <rvcam/base/unique_fd.h>
+#include <rvcam/drm/drm_buffer.h>
 
 #include <stdint.h>
 
@@ -31,10 +32,12 @@ namespace rockchip {
 namespace rvcam {
 
 class DmaBuffer;
+class DrmDumbBuffer;
 class FrameBufferAllocator;
 class GrallocFrameBufferAllocator;
 class V4l2FrameBufferAllocator;
 class DrmFrameBufferAllocator;
+class DmaFrameBufferAllocator;
 
 /** Same as GRALLOC_USAGE_* with extentions for Rockchip RGA */
 RVCAM_EXPORT enum class FrameBufferUsage : uint64_t {
@@ -99,12 +102,22 @@ RVCAM_EXPORT enum class Transform {
     kFlipHV = 1 << 5,
 };
 
+RVCAM_EXPORT enum class DmaHeap {
+    kDmaHeapSystem = 0,
+    kDmaHeapSystemUncached,
+    kDmaHeapSystemDma32,
+    kDmaHeapSystemDma32Uncached,
+    kDmaHeapCma,
+    kDmaHeapCmaUncached,
+};
+
 RVCAM_EXPORT struct FrameBufferInfo {
     FrameBufferOwner owner = {FrameBufferOwner::kNone};
     PixelFormat format = PixelFormat(uint32_t(FourccFormat::kFormatNV16));
     ColorSpace colorspace = ColorSpace::Rec709;
     Rect source_crop = {0, 0, 0, 0};
     Transform transform = {Transform::kTransformNone};
+    DmaHeap heap = {DmaHeap::kDmaHeapSystem};
     uint32_t width = {0};
     uint32_t height = {0};
     uint32_t stride = {0};
@@ -173,7 +186,7 @@ typedef std::unique_ptr<native_handle_t, native_handle_deleter> ScopedNativeHand
 
 class DmaFrameBuffer : public FrameBuffer {
 public:
-    DmaFrameBuffer(FrameBufferAllocator* allocator, FrameBufferInfo& info, int fd);
+    DmaFrameBuffer(DmaFrameBufferAllocator* allocator, FrameBufferInfo& info, int fd);
     virtual ~DmaFrameBuffer();
 
     void* Map() override;
@@ -228,14 +241,18 @@ public:
 
     void* Map() override;
     int UnMap() override;
+    uint32_t frameBufferId() const;
 
 protected:
     friend class DrmFrameBufferAllocator;
 
-    DrmFrameBuffer(DrmFrameBufferAllocator* allocator, FrameBufferInfo& info);
+    DrmFrameBuffer(DrmFrameBufferAllocator* allocator, FrameBufferInfo& info, DrmDumbBuffer* buffer,
+                   uint32_t id);
 
 private:
     DrmFrameBufferAllocator* allocator_;
+    std::unique_ptr<DrmDumbBuffer> dumb_buffer_;
+    uint32_t id_;
 };
 
 }  // namespace rvcam

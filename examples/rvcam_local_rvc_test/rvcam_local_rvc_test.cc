@@ -13,6 +13,8 @@
 #include <rvcam/base/error.h>
 #include <rvcam/base/log.h>
 #include <rvcam/base/thread.h>
+#include <rvcam/buf/frame_buffer.h>
+#include <rvcam/buf/frame_buffer_allocator.h>
 #include <rvcam/drm/drm_device.h>
 #include <rvcam/drm/drm_types.h>
 #include <rvcam/rvcam_api.h>
@@ -33,7 +35,7 @@
 #include <map>
 #include <mutex>
 
-#define CAPTURE_DEVICE 1
+#define CAPTURE_DEVICE 99
 #define CAPTURE_IMAGE_FORMAT DRM_FORMAT_NV12
 #define CAPTURE_IMAGE_RVCAM_FORMAT RVCAM_FMT_NV12
 #define CAPTURE_IMAGE_WIDTH 1920
@@ -49,7 +51,11 @@
         LOG_ERROR("rvcam_test", "Failed to add prop[%d] to [%d]", value, prop_id);
 
 using ::rockchip::rvcam::DrmDevice;
-using ::rockchip::rvcam::DrmDumbObject;
+using ::rockchip::rvcam::DrmFrameBuffer;
+using ::rockchip::rvcam::DrmFrameBufferAllocator;
+using ::rockchip::rvcam::FrameBuffer;
+using ::rockchip::rvcam::FrameBufferInfo;
+using ::rockchip::rvcam::FrameBufferOwner;
 using ::rockchip::rvcam::ScopedDrmConnectorPtr;
 using ::rockchip::rvcam::ScopedDrmCrtcPtr;
 using ::rockchip::rvcam::ScopedDrmEncoderPtr;
@@ -66,7 +72,8 @@ std::deque<uint64_t> g_buffer_queue{};
 
 static bool g_streaming = false;
 static std::shared_ptr<DrmDevice> g_drm;
-static std::map<int, DrmDumbObject> g_dumbs;
+std::unique_ptr<DrmFrameBufferAllocator> g_drm_allocator{};
+static std::map<int, std::unique_ptr<FrameBuffer>> g_dumbs;
 static rvcam_hndl_t g_handle = nullptr;
 static ::rockchip::rvcam::Thread g_thread1{};
 
@@ -95,25 +102,6 @@ struct crtc_prop {
 struct connector_prop {
     int crtc_id;
 };
-
-static int drmFormatToBpp(uint32_t format) {
-    switch (format) {
-        case DRM_FORMAT_YUYV:
-        case DRM_FORMAT_YVYU:
-        case DRM_FORMAT_UYVY:
-        case DRM_FORMAT_VYUY:
-            return 32;
-        case DRM_FORMAT_NV12:
-        case DRM_FORMAT_NV21:
-        case DRM_FORMAT_NV16:
-        case DRM_FORMAT_NV61:
-            return 8;
-        case DRM_FORMAT_RGB888:
-            return 24;
-        default:
-            return 8;
-    }
-}
 
 static int drmGetConnectorProperty(const std::shared_ptr<DrmDevice>& dev,
                                    drmModeConnectorPtr connector, connector_prop* connector_prop) {
@@ -346,57 +334,6 @@ static int drmCommit(const std::shared_ptr<DrmDevice>& dev, drmModePlanePtr plan
     return 0;
 }
 
-static DrmDumbObject drmCreateDumbObject(const std::shared_ptr<DrmDevice>& dev, unsigned int width,
-                                         unsigned int height, unsigned int format,
-                                         unsigned int bpp) {
-    uint32_t handles[4], pitches[4], offsets[4];
-    DrmDumbObject dumb = {};
-    int ret;
-
-    dumb = dev->CreateDumbObject(width, height, format, bpp);
-    LOG_ERROR("rvcam_test", "bpp: %d", bpp);
-    if (dumb.fd < 0) {
-        LOG_ERROR("rvcam_test", "failed to create dumb buffer: %s", strerror(errno));
-        return dumb;
-    }
-
-    if (format == DRM_FORMAT_NV12 || format == DRM_FORMAT_NV21) {
-        handles[0] = dumb.handle;
-        pitches[0] = dumb.pitch;
-        offsets[0] = 0;
-        handles[1] = dumb.handle;
-        pitches[1] = pitches[0];
-        offsets[1] = pitches[0] * height;
-    } else if (format == DRM_FORMAT_YUYV || format == DRM_FORMAT_UYVY ||
-               format == DRM_FORMAT_YVYU || format == DRM_FORMAT_VYUY ||
-               format == DRM_FORMAT_NV16 || format == DRM_FORMAT_NV61) {
-        handles[0] = dumb.handle;
-        pitches[0] = dumb.pitch;
-        offsets[0] = 0;
-        handles[1] = dumb.handle;
-        pitches[1] = pitches[0];
-        offsets[1] = pitches[0] * height;
-
-        handles[2] = dumb.handle;
-        pitches[2] = pitches[0];
-        offsets[2] = pitches[0] * height + (pitches[0] * height / 2);
-    } else {
-        handles[0] = dumb.handle;
-        pitches[0] = dumb.pitch;
-        offsets[0] = 0;
-    }
-
-    ret = dev->AddFramebuffer2(width, height, format, handles, pitches, offsets, &dumb.fb_id, 0);
-    if (!ret) {
-        LOG_ERROR("rvcam_drm", "failed to create framebuffer: %s, errno %d", strerror(errno),
-                  errno);
-        return dumb;
-    }
-    assert(dumb.fb_id >= 0);
-
-    return dumb;
-}
-
 static void cleanup_resources() {
     g_streaming = false;
 
@@ -411,16 +348,15 @@ static void cleanup_resources() {
         rvcam_close(g_handle);
     }
 
-    // Cleanup DRM resources
-    if (g_drm) {
+    if (g_drm_allocator) {
         for (const auto& dumb : g_dumbs) {
-            g_drm->RemoveFramebuffer(dumb.second.fb_id);
-            g_drm->DestroyDumbObject(dumb.second.handle);
+            g_drm_allocator->Free(dumb.second.get());
         }
     }
+    g_drm_allocator.reset();
 
     // Uninitialize rvcam
-    rvcam_uninitialize();
+    // rvcam_uninitialize();
 }
 
 static void signal_handler(int sig) {
@@ -560,19 +496,25 @@ int main(int argc, char** argv) {
         LOG_ERROR("rvcam_test", "failed to allow modeset, errno: %s", strerror(errno));
     }
 
+    FrameBufferInfo drmInfo = {
+            .owner = FrameBufferOwner::kDrm,
+            .format = CAPTURE_IMAGE_FORMAT,
+            .width = width,
+            .height = height,
+    };
+    g_drm_allocator = std::make_unique<DrmFrameBufferAllocator>(g_drm);
     for (int i = 0; i < BUFFER_NUM; i++) {
-        auto dumb = drmCreateDumbObject(g_drm, width, height, CAPTURE_IMAGE_FORMAT,
-                                        drmFormatToBpp(CAPTURE_IMAGE_FORMAT));
-        if (dumb.fd >= 0 && dumb.fb_id >= 0) {
-            g_dumbs.insert(std::make_pair(i, std::move(dumb)));
-            LOG_INFO("rvcam_test", "Created dumb fd %d, framebuffer id %d", dumb.fd, dumb.fb_id);
-        } else {
-            LOG_ERROR("rvcam_test", "Failed to create dumb buffer %d", i);
+        FrameBuffer* b = nullptr;
+        auto ret = g_drm_allocator->Allocate(drmInfo, &b);
+        if (ret) {
+            LOG_ERROR("rvcam_test", "failed to allocate framebuffer");
+            cleanup_resources();
+            return -ENODEV;
         }
+        g_dumbs.insert(std::make_pair(i, std::unique_ptr<FrameBuffer>(b)));
     }
-
     rvcam_buffers_t buffers{};
-    buffers.color_fmt = CAPTURE_IMAGE_RVCAM_FORMAT;
+    buffers.color_fmt = static_cast<rvcam_color_fmt_t>(CAPTURE_IMAGE_FORMAT);
     buffers.n_buffers = BUFFER_NUM;
     buffers.buffers = (rvcam_buffer_t*)malloc(sizeof(rvcam_buffer_t) * buffers.n_buffers);
     if (buffers.buffers == NULL) {
@@ -584,14 +526,16 @@ int main(int argc, char** argv) {
     for (unsigned int i = 0; i < buffers.n_buffers; i++) {
         buffers.buffers[i].n_planes = 1;
         for (unsigned int j = 0; j < buffers.buffers[i].n_planes; j++) {
-            buffers.buffers[i].planes[j].width = g_dumbs.at(i).width;
-            buffers.buffers[i].planes[j].height = g_dumbs.at(i).height;
-            buffers.buffers[i].planes[j].stride = g_dumbs.at(i).width;
-            buffers.buffers[i].planes[j].size = g_dumbs.at(i).width * g_dumbs.at(i).height * 3 / 2;
-            buffers.buffers[i].planes[j].fd = g_dumbs.at(i).fd;
+            buffers.buffers[i].planes[j].width = g_dumbs.at(i).get()->width();
+            buffers.buffers[i].planes[j].height = g_dumbs.at(i).get()->height();
+            buffers.buffers[i].planes[j].stride = g_dumbs.at(i).get()->width();
+            buffers.buffers[i].planes[j].size = g_dumbs.at(i).get()->width() * g_dumbs.at(i).get()->height() * 3 / 2;
+            buffers.buffers[i].planes[j].fd = reinterpret_cast<DrmFrameBuffer*>(g_dumbs.at(i).get())
+                                     ->plane()
+                                     ->fd.Get();
         }
         buffers.buffers[i].cookies = i;
-        buffers.buffers[i].color_fmt = CAPTURE_IMAGE_RVCAM_FORMAT;
+        buffers.buffers[i].color_fmt = static_cast<rvcam_color_fmt_t>(CAPTURE_IMAGE_FORMAT);
         buffers.buffers[i].source_crop = {0, 0, 0, 0};
         buffers.buffers[i].transform = RVCAM_ROTATE_NONE;
     }
@@ -622,16 +566,22 @@ int main(int argc, char** argv) {
                     std::unique_lock<std::mutex> lk(g_buffer_mutex);
                     cookies = info.idx;
                     if (primary_plane.get()) {
+                        uint32_t fb_id =
+                                reinterpret_cast<DrmFrameBuffer*>(g_dumbs.at(cookies).get())
+                                        ->frameBufferId();
                         err = drmCommit(g_drm, primary_plane.get(), primary_plane_prop, crtc.get(),
-                                        g_dumbs.at(cookies).fb_id, g_dumbs.at(cookies).width,
-                                        g_dumbs.at(cookies).height, 0, 0);
+                                        fb_id, g_dumbs.at(cookies).get()->width(),
+                                        g_dumbs.at(cookies).get()->height(), 0, 0);
                         if (err) {
                             LOG_ERROR("rvcam_test", "failed to commit primary plane");
                         }
                     } else if (overlay_plane.get()) {
+                        uint32_t fb_id =
+                                reinterpret_cast<DrmFrameBuffer*>(g_dumbs.at(cookies).get())
+                                        ->frameBufferId();
                         err = drmCommit(g_drm, overlay_plane.get(), overlay_plane_prop, crtc.get(),
-                                        g_dumbs.at(cookies).fb_id, g_dumbs.at(cookies).width,
-                                        g_dumbs.at(cookies).height, 0, 0);
+                                        fb_id, g_dumbs.at(cookies).get()->width(),
+                                        g_dumbs.at(cookies).get()->height(), 0, 0);
                         if (err) {
                             LOG_ERROR("rvcam_test", "failed to commit overlay plane");
                         }

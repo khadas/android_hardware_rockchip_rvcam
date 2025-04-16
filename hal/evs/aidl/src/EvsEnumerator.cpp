@@ -228,8 +228,6 @@ void EvsEnumerator::enumerateCameras() {
     ret = evsRvcamInit();
     if (ret == OK) {
         LOG(DEBUG) << "rvcam_initialize successfully";
-        // register hotplug callback
-        evsRvcamSetEventCallback();
         ret = evsRvcamQueryInputs();
         if (ret != OK) LOG(ERROR) << "evsRvcamQueryInputs failed ret = " << ret;
     } else {
@@ -389,7 +387,6 @@ ScopedAStatus EvsEnumerator::openCamera(const std::string& id, const Stream& cfg
     CameraRecord* pRecord = findCameraById(id);
     if (!pRecord) {
         LOG(ERROR) << id << " does not exist!";
-        if (0 == mClientCnt) evsRvcamDeInit();
         return ScopedAStatus::fromServiceSpecificError(static_cast<int>(EvsResult::INVALID_ARG));
     }
 
@@ -410,7 +407,6 @@ ScopedAStatus EvsEnumerator::openCamera(const std::string& id, const Stream& cfg
     pRecord->activeInstance = pActiveCamera;
     if (!pActiveCamera) {
         LOG(ERROR) << "Failed to create new EvsV4lCamera object for " << id;
-        if (0 == mClientCnt) evsRvcamDeInit();
         return ScopedAStatus::fromServiceSpecificError(
                 static_cast<int>(EvsResult::UNDERLYING_SERVICE_ERROR));
     }
@@ -440,9 +436,6 @@ ScopedAStatus EvsEnumerator::closeCamera(const std::shared_ptr<IEvsCamera>& came
     closeCamera_impl(cameraObj, cameraId);
     std::lock_guard<std::mutex> lock(mClientCntLock);
     mClientCnt = (mClientCnt > 0) ? (mClientCnt - 1) : 0;
-    if (0 == mClientCnt) {
-        evsRvcamDeInit();
-    }
     return ScopedAStatus::ok();
 }
 
@@ -886,10 +879,13 @@ int EvsEnumerator::evsRvcamInit() {
     std::unique_lock<std::mutex> lock(mInitStatusLock);
     if (!mRvcamInitialized) {
         ret = rvcam_initialize(&rvcam_init);
-        if (ret)
+        if (ret) {
             mRvcamInitialized = false;
-        else
+        } else {
+            // register hotplug callback
+            evsRvcamSetEventCallback();
             mRvcamInitialized = true;
+        }
     }
     lock.unlock();
 

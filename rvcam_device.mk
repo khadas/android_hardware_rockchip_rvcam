@@ -2,33 +2,33 @@
 ifeq ($(strip $(BOARD_CAMERA_SUPPORT_AUTOMOTIVE)), true)
 
 ifeq ($(strip $(PRODUCT_KERNEL_VERSION)), 6.1)
-	SOONG_CONFIG_rvcam_kernel_version ?= v6_1
+    SOONG_CONFIG_rvcam_kernel_version := v6_1
 endif
 
 ifeq ($(strip $(PRODUCT_KERNEL_VERSION)), 5.10)
-	SOONG_CONFIG_rvcam_kernel_version ?= v5_10
+    SOONG_CONFIG_rvcam_kernel_version := v5_10
 endif
 
 ifeq ($(strip $(PRODUCT_KERNEL_VERSION)), 4.19)
-	SOONG_CONFIG_rvcam_kernel_version ?= v4_19
+    SOONG_CONFIG_rvcam_kernel_version := v4_19
 endif
 
 ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3588)
-	SOONG_CONFIG_rvcam_soc ?= rk3588
+    SOONG_CONFIG_rvcam_soc:= rk3588
 endif
 
 ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3576)
-	SOONG_CONFIG_rvcam_soc ?= rk3576
+    SOONG_CONFIG_rvcam_soc:= rk3576
 endif
 
 ifeq ($(strip $(TARGET_BOARD_PLATFORM)),rk3568)
-	SOONG_CONFIG_rvcam_soc ?= rk3568
+    SOONG_CONFIG_rvcam_soc:= rk3568
 endif
 
 ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
-	SOONG_CONFIG_rvcam_is_mos ?= true
+    SOONG_CONFIG_rvcam_is_mos := true
 else
-	SOONG_CONFIG_rvcam_is_mos ?= false
+    SOONG_CONFIG_rvcam_is_mos := false
 endif
 
 # RVCAM middleware packages
@@ -61,6 +61,7 @@ include hardware/rockchip/rvcam/rvcam_wrapper/sepolicy.mk
 
 ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
     PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=remote
+    PRODUCT_PACKAGES += librvcam_remote
 else
     PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=hidl
 endif
@@ -141,9 +142,6 @@ BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/$(PRODU
 
 endif
 
-endif
-
-
 # RVCAM remote rvc test
 ifeq ($(strip $(SOONG_CONFIG_rvcam_has_rvc)), true)
 PRODUCT_COPY_FILES += \
@@ -151,4 +149,6 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     rvcam_remote_rvc_test
 include hardware/rockchip/rvcam/examples/rvcam_remote_rvc_test/sepolicy.mk
+endif
+
 endif

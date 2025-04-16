@@ -4,6 +4,7 @@ SERVER_PATH="/usr/bin/rvcam_remote_server"
 LOG_FILE="/var/log/rvcam.log"
 
 start_rvcam_server() {
+    export VENDOR_ROCKCHIP_RVCAM_LOGLEVEL=4
     "$SERVER_PATH" &>"$LOG_FILE" &
 }
 

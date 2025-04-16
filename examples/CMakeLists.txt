@@ -10,3 +10,4 @@
 
 add_subdirectory(rawbridge)
 add_subdirectory(rvcam_local_rvc_test)
+add_subdirectory(stream_test)

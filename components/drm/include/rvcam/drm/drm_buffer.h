@@ -44,6 +44,7 @@ public:
     uint32_t Fourcc() const;
     uint32_t Height() const;
     uint32_t Width() const;
+    uint32_t Handle() const;
     uint32_t Pitch() const;
     uint32_t Depth() const;
     uint32_t Bpp() const;
@@ -52,7 +53,7 @@ public:
 
     std::shared_ptr<DrmDevice> GetDevice();
 
-    uint8_t* Map();
+    void* Map();
     bool UnMap();
 
 private:
@@ -61,32 +62,6 @@ private:
     UniqueFd fd_{-1};
     std::atomic<uint32_t> map_count_ = {0};
     Type type_ = {Type::kDumb};
-};
-
-class DrmFrameBuffer;
-
-typedef std::unique_ptr<DrmFrameBuffer> ScopedDrmFrameBuffer;
-
-class DrmFrameBuffer {
-public:
-    struct Plane {
-        uint32_t handle;
-    };
-
-    virtual ~DrmFrameBuffer();
-
-    uint32_t id() const;
-
-    static ScopedDrmFrameBuffer CreateFrom(const DrmDumbBuffer& dumb);
-
-private:
-    friend class DrmDevice;
-
-    DrmFrameBuffer(const std::shared_ptr<DrmDevice>& device, uint32_t id);
-
-    std::weak_ptr<DrmDevice> device_;
-    std::map<int, Plane> planes_;
-    uint32_t id_;
 };
 
 }  // namespace rvcam

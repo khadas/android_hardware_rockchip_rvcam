@@ -13,4 +13,10 @@ cc_library_headers {
         "v4l2/include",
         "v4l2/include/rvcam/v4l2",
     ],
+    header_libs: [
+        "libdrm_headers",
+    ],
+    export_header_lib_headers: [
+        "libdrm_headers",
+    ],
 }

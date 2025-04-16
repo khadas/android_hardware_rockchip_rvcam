@@ -24,6 +24,10 @@ SOONG_CONFIG_rvcam_has_evs ?= true
 SOONG_CONFIG_rvcam_has_vhal ?= true
 SOONG_CONFIG_rvcam_has_fence ?= true
 SOONG_CONFIG_rvcam_has_rvc ?= false
+SOONG_CONFIG_rvcam_kernel_version ?= v6_1
+SOONG_CONFIG_rvcam_soc ?= rk3576
+SOONG_CONFIG_rvcam_is_mos ?= false
+
 
 ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 14)))
   SOONG_CONFIG_rvcam_autcam_hal_version ?= aidl_V1

@@ -1,6 +1,6 @@
 /*
  *
- * Copyright (C) 2019-2024 Rockchip Electronics Co., Ltd. All Rights Reserved.
+ * Copyright (C) 2019-2025 Rockchip Electronics Co., Ltd. All Rights Reserved.
  *
  * This source code is protected under international copyright law.  All rights
  * reserved and protected by the copyright holders.
@@ -16,10 +16,13 @@
 #include "pixel_format.h"
 
 #include <rvcam/base/export.h>
+#include <rvcam/drm/drm_device.h>
 
 #include <stdint.h>
 
 #include <array>
+#include <mutex>
+#include <unordered_map>
 
 namespace rockchip {
 namespace rvcam {
@@ -62,13 +65,32 @@ public:
 
 RVCAM_EXPORT class DrmFrameBufferAllocator : public FrameBufferAllocator {
 public:
-    DrmFrameBufferAllocator();
+    DrmFrameBufferAllocator(std::shared_ptr<DrmDevice>& device);
     virtual ~DrmFrameBufferAllocator();
 
     int Allocate(FrameBufferInfo& info, FrameBuffer** buffer) override;
     int Free(FrameBuffer* buffer) override;
     void* Map(FrameBuffer* buffer) override;
     int UnMap(FrameBuffer* buffer) override;
+
+private:
+    std::shared_ptr<DrmDevice> device_;
+};
+
+RVCAM_EXPORT class DmaFrameBufferAllocator : public FrameBufferAllocator {
+public:
+    DmaFrameBufferAllocator();
+    virtual ~DmaFrameBufferAllocator();
+
+    int Allocate(FrameBufferInfo& info, FrameBuffer** buffer) override;
+    int Free(FrameBuffer* buffer) override;
+    void* Map(FrameBuffer* buffer) override;
+    int UnMap(FrameBuffer* buffer) override;
+
+private:
+    std::mutex dma_heap_mutex_;
+    std::unordered_map<DmaHeap, UniqueFd> dma_heap_fds_;
+    int OpenDmaHeap(DmaHeap heap);
 };
 
 }  // namespace rvcam
