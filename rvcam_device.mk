@@ -41,7 +41,7 @@ PRODUCT_COPY_FILES += \
 endif
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/ueventd.rvcam.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/ueventd.rvcam.rc \
+    $(LOCAL_PATH)/ueventd.rvcam.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rvcam.rc \
     $(LOCAL_PATH)/components/config/xml/rvcam_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/rvcam_config.xml
 
 PRODUCT_PACKAGES += \
