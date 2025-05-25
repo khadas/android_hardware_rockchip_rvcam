@@ -22,7 +22,7 @@ func rvcamvintfDefaults(ctx android.LoadHookContext) {
 
     p := &props{}
     var srcs []string
-    if platformVersionInt == 14 {
+    if platformVersionInt >= 14 {
         srcs = append(srcs, "rvcam_compatibility_matrix_u.xml")
     } else if platformVersionInt == 12 {
         srcs = append(srcs, "rvcam_compatibility_matrix_s.xml")

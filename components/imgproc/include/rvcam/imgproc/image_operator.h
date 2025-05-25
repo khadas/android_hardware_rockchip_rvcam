@@ -32,6 +32,7 @@ struct ImageRect {
 
 struct ImageBuffer {
     uint64_t cookies;
+    uint32_t size;
     void* vir_addr; /* virtual address */
     void* phy_addr; /* physical address */
     int fd = {-1};  /* shared fd */

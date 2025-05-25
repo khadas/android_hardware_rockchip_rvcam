@@ -249,6 +249,8 @@ protected:
     DrmFrameBuffer(DrmFrameBufferAllocator* allocator, FrameBufferInfo& info, DrmDumbBuffer* buffer,
                    uint32_t id);
 
+    DrmFrameBuffer(DrmFrameBufferAllocator* allocator, FrameBufferInfo& info, uint32_t id);
+
 private:
     DrmFrameBufferAllocator* allocator_;
     std::unique_ptr<DrmDumbBuffer> dumb_buffer_;

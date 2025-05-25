@@ -21,24 +21,31 @@ SOONG_CONFIG_rvcam += \
 SOONG_CONFIG_rvcam_board ?= evb_v22
 SOONG_CONFIG_rvcam_has_hal3 ?= true
 SOONG_CONFIG_rvcam_has_evs ?= true
-SOONG_CONFIG_rvcam_has_vhal ?= true
+SOONG_CONFIG_rvcam_has_vhal ?= false
 SOONG_CONFIG_rvcam_has_fence ?= true
 SOONG_CONFIG_rvcam_has_rvc ?= false
 SOONG_CONFIG_rvcam_kernel_version ?= v6_1
 SOONG_CONFIG_rvcam_soc ?= rk3576
 SOONG_CONFIG_rvcam_is_mos ?= false
 
+ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 15)))
+  SOONG_CONFIG_rvcam_android_version ?= v
+endif
+ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \== 14)))
+  SOONG_CONFIG_rvcam_android_version ?= u
+else
+  SOONG_CONFIG_rvcam_android_version ?= s
+endif
+
 
 ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 14)))
   SOONG_CONFIG_rvcam_autcam_hal_version ?= aidl_V1
   SOONG_CONFIG_rvcam_evs_hal_version ?= aidl_V1
   SOONG_CONFIG_rvcam_vhal_hal_version ?= aidl_V1
-  SOONG_CONFIG_rvcam_android_version ?= u
 else
   SOONG_CONFIG_rvcam_autcam_hal_version ?= hidl_2_4
   SOONG_CONFIG_rvcam_evs_hal_version ?= hidl_1_1
   SOONG_CONFIG_rvcam_vhal_hal_version ?= hidl_2_0
-  SOONG_CONFIG_rvcam_android_version ?= s
 endif
 
 ifeq (1,$(strip $(shell expr $(PLATFORM_SDK_VERSION) \>= 30)))
@@ -47,7 +54,7 @@ else
 	SOONG_CONFIG_rvcam_has_hwjpeg ?= false
 endif
 
-ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \= 14)))
+ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 14)))
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
 	hardware/rockchip/rvcam/hal/fcm/rvcam_compatibility_matrix_u.xml
 else

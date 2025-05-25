@@ -701,6 +701,29 @@ aidl::android::hardware::camera::common::Status importBufferImpl(
     return Status::OK;
 }
 
+#if ANDROID_VERSION >= 15
+uint32_t getFourCcFromLayout(const android_ycbcr& layout) {
+    intptr_t cb = reinterpret_cast<intptr_t>(layout.cb);
+    intptr_t cr = reinterpret_cast<intptr_t>(layout.cr);
+    if (std::abs(cb - cr) == 1 && layout.chroma_step == 2) {
+        // Interleaved format
+        if (layout.cb > layout.cr) {
+            return V4L2_PIX_FMT_NV21;
+        } else {
+            return V4L2_PIX_FMT_NV12;
+        }
+    } else if (layout.chroma_step == 1) {
+        // Planar format
+        if (layout.cb > layout.cr) {
+            return V4L2_PIX_FMT_YVU420;  // YV12
+        } else {
+            return V4L2_PIX_FMT_YUV420;  // YU12
+        }
+    } else {
+        return FLEX_YUV_GENERIC;
+    }
+}
+#else
 uint32_t getFourCcFromLayout(const YCbCrLayout& layout) {
     intptr_t cb = reinterpret_cast<intptr_t>(layout.cb);
     intptr_t cr = reinterpret_cast<intptr_t>(layout.cr);
@@ -722,6 +745,7 @@ uint32_t getFourCcFromLayout(const YCbCrLayout& layout) {
         return FLEX_YUV_GENERIC;
     }
 }
+#endif
 
 int getCropRect(CroppingType ct, const Size& inSize, const Size& outSize, IMapper::Rect* out) {
     if (out == nullptr) {

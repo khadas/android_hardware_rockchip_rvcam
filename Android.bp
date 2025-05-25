@@ -17,7 +17,7 @@ soong_config_module_type {
         "has_vhal",
         "has_hwjpeg",
         "has_fence",
-        "is_mos"
+        "is_mos",
     ],
     properties: [
         "cflags",
@@ -32,7 +32,7 @@ soong_config_module_type {
 
 soong_config_string_variable {
     name: "soc",
-    values: ["rk3588", "rk3576", "rk3568"],
+    values: ["rk3588", "rk3576", "rk3568", "rk3358"],
 }
 
 soong_config_string_variable {
@@ -57,7 +57,7 @@ soong_config_string_variable {
 
 soong_config_string_variable {
     name: "android_version",
-    values: ["s", "u"],
+    values: ["s", "u", "v"],
 }
 
 soong_config_string_variable {
@@ -124,6 +124,32 @@ rvcam_cc_defaults {
 }
 
 rvcam_cc_defaults {
+    name: "rvcam_imgproc_src_defaults",
+    soong_config_variables: {
+        soc: {
+            rk3588: {
+                srcs: ["rga_image_operator.cc"],
+            },
+            rk3576: {
+                srcs: [
+                    "rga_image_operator.cc",
+                    "vpss_image_operator.cc"
+                ],
+            },
+            rk3568: {
+                srcs: ["rga_image_operator.cc"],
+            },
+            rk3358: {
+                srcs: ["rga_image_operator.cc"],
+            },
+            conditions_default: {
+                srcs: ["rga_image_operator.cc"],
+            },
+        },
+    }
+}
+
+rvcam_cc_defaults {
     name: "rvcam_hwjpeg_defaults",
     soong_config_variables: {
         has_hwjpeg: {
@@ -137,7 +163,10 @@ rvcam_cc_defaults {
     name: "rvcam_fence_defaults",
     soong_config_variables: {
         has_fence: {
-            shared_libs: ["libsync"],
+            shared_libs: [
+                "libsync",
+                "libsync_vendor",
+            ],
             cflags: ["-DHAS_FENCE"],
         },
     }
@@ -229,10 +258,27 @@ rvcam_cc_defaults {
     soong_config_variables: {
         vhal_hal_version: {
             aidl_V1: {
-                enabled: true,
+                enabled: false,
             },
             hidl_2_0: {
                 enabled: false,
+            },
+        },
+    },
+}
+
+rvcam_cc_defaults {
+    name: "rvcam_android_version_defaults",
+    soong_config_variables: {
+        android_version: {
+            s: {
+                cflags: ["-DANDROID_VERSION=12"],
+            },
+            u: {
+                cflags: ["-DANDROID_VERSION=14"],
+            },
+            v: {
+                cflags: ["-DANDROID_VERSION=15"],
             },
         },
     },

@@ -23,6 +23,10 @@
 #include <aidl/android/hardware/camera/device/NotifyMsg.h>
 #include <aidl/android/hardware/graphics/common/BufferUsage.h>
 #include <aidl/android/hardware/graphics/common/PixelFormat.h>
+#include <android/hardware/graphics/mapper/2.0/IMapper.h>
+#include <android/hardware/graphics/mapper/3.0/IMapper.h>
+#include <android/hardware/graphics/mapper/4.0/IMapper.h>
+
 #include <rvcam/buf/frame_buffer.h>
 #include <rvcam/buf/frame_buffer_allocator.h>
 
@@ -41,6 +45,8 @@ using ::aidl::android::hardware::graphics::common::BufferUsage;
 using ::aidl::android::hardware::graphics::common::PixelFormat;
 using ::android::hardware::camera::common::V1_0::helper::CameraMetadata;
 using ::android::hardware::camera::common::V1_0::helper::HandleImporter;
+using ::android::hardware::graphics::mapper::V2_0::IMapper;
+using ::android::hardware::graphics::mapper::V2_0::YCbCrLayout;
 
 using ::rockchip::rvcam::FrameBuffer;
 using ::rockchip::rvcam::FrameBufferInfo;
@@ -289,7 +295,11 @@ static const uint32_t FLEX_YUV_GENERIC = static_cast<uint32_t>('F') |
         static_cast<uint32_t>('X') << 24;
 
 // returns FLEX_YUV_GENERIC for formats other than YV12/YU12/NV12/NV21
+#if ANDROID_VERSION >= 15
+uint32_t getFourCcFromLayout(const android_ycbcr&);
+#else
 uint32_t getFourCcFromLayout(const YCbCrLayout&);
+#endif
 
 using ::android::hardware::camera::automotive::common::Size;
 int getCropRect(CroppingType ct, const Size& inSize, const Size& outSize, IMapper::Rect* out);

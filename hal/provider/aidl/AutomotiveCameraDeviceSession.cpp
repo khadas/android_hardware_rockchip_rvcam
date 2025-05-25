@@ -36,7 +36,7 @@
 #include <rvcam/rvcam_api.h>
 #include <sync/sync.h>
 #include <utils/Trace.h>
-
+#include <ui/Rect.h>
 #include <AutomotiveCameraOfflineSession.h>
 #include <Exif.h>
 #include <convert.h>
@@ -961,6 +961,15 @@ bool AutomotiveCameraDeviceSession::internalProcessCaptureRequest(
             }
             rvcamBuffers.buffers[j].planes[0].fd = nv12Fd;
         } else {
+#if ANDROID_VERSION >= 15
+            ::android::Rect outRect{0, 0, static_cast<int32_t>(stream.width),
+                                  static_cast<int32_t>(stream.height)};
+            android_ycbcr outLayout =
+                    sHandleImporter.lockYCbCr((*bufPtr), static_cast<uint64_t>(stream.usage),
+                                              outRect);
+            sHandleImporter.unlock((*bufPtr));
+            stride = outLayout.ystride;
+#else
             IMapper::Rect outRect{0, 0, static_cast<int32_t>(stream.width),
                                   static_cast<int32_t>(stream.height)};
             YCbCrLayout outLayout =
@@ -968,6 +977,7 @@ bool AutomotiveCameraDeviceSession::internalProcessCaptureRequest(
                                               outRect);
             sHandleImporter.unlock((*bufPtr));
             stride = outLayout.yStride;
+#endif
             colorFormat = PixelFormatToRvcamFormat(stream.format);
             fd.reset((*bufPtr)->data[0]);
             if (fd < 0 || fcntl(fd, F_GETFD) < 0) {
@@ -4072,6 +4082,16 @@ bool AutomotiveCameraDeviceSession::OutputThread::threadLoop() {
                 case PixelFormat::YCBCR_420_888:
                 case PixelFormat::YCRCB_420_SP:
                 case PixelFormat::YV12: {
+#if ANDROID_VERSION >= 15
+                    ::android::Rect outRect{0, 0, static_cast<int32_t>(halBuf.width),
+                                          static_cast<int32_t>(halBuf.height)};
+                    android_ycbcr outLayout =
+                            sHandleImporter.lockYCbCr(*(halBuf.bufPtr),
+                                                      static_cast<uint64_t>(halBuf.usage), outRect);
+                    ALOGV("%s: outLayout y %p cb %p cr %p y_str %zu c_str %zu c_step %zu",
+                          __FUNCTION__, outLayout.y, outLayout.cb, outLayout.cr, outLayout.ystride,
+                          outLayout.cstride, outLayout.chroma_step);
+#else
                     IMapper::Rect outRect{0, 0, static_cast<int32_t>(halBuf.width),
                                           static_cast<int32_t>(halBuf.height)};
                     YCbCrLayout outLayout =
@@ -4080,6 +4100,7 @@ bool AutomotiveCameraDeviceSession::OutputThread::threadLoop() {
                     ALOGV("%s: outLayout y %p cb %p cr %p y_str %d c_str %d c_step %d",
                           __FUNCTION__, outLayout.y, outLayout.cb, outLayout.cr, outLayout.yStride,
                           outLayout.cStride, outLayout.chromaStep);
+#endif
                     // Convert to output buffer size/format
                     uint32_t outputFourcc = getFourCcFromLayout(outLayout);
                     ALOGV("%s: converting to format %c%c%c%c", __FUNCTION__, outputFourcc & 0xFF,
@@ -4092,7 +4113,11 @@ bool AutomotiveCameraDeviceSession::OutputThread::threadLoop() {
                     dst.format = outputFourcc;
                     dst.width = halBuf.width;
                     dst.height = halBuf.height;
+#if ANDROID_VERSION >= 15
+                    dst.wstride = outLayout.ystride;
+#else
                     dst.wstride = outLayout.yStride;
+#endif
                     dst.hstride = halBuf.height;
 
                     auto src = dst;

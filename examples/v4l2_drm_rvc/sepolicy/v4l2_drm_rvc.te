@@ -1,0 +1,9 @@
+type v4l2_drm_rvc, domain;
+type v4l2_drm_rvc_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(v4l2_drm_rvc)
+
+allow v4l2_drm_rvc gpu_device:chr_file rw_file_perms;
+allow v4l2_drm_rvc gpu_device:dir search;
+allow v4l2_drm_rvc video_device:chr_file rw_file_perms;
+allow v4l2_drm_rvc vendor_system_public_prop:file { open read getattr map };
+allow v4l2_drm_rvc v4l2_drm_rvc:capability { sys_nice };

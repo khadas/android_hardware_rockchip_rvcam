@@ -1,0 +1,22 @@
+cc_binary{
+    name : "v4l2_drm_rvc",
+    soc_specific: true,
+    vendor: true,
+    srcs : [
+        "v4l2_drm_rvc.cc",
+    ],
+
+    shared_libs: [
+        "libcutils",
+        "libdrm",
+        "liblog",
+        "libutils",
+        "librvcam",
+    ],
+
+    header_libs: [
+        "librvcam_headers",
+    ],
+
+    cflags : [ "-Wall", "-Wno-unused-parameter", "-Wno-unused-function" ],
+}

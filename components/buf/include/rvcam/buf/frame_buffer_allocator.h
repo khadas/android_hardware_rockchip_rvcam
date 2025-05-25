@@ -73,6 +73,8 @@ public:
     void* Map(FrameBuffer* buffer) override;
     int UnMap(FrameBuffer* buffer) override;
 
+    int ImportFromBufferFd(FrameBufferInfo& info, int dma_fd, FrameBuffer** buffer);
+
 private:
     std::shared_ptr<DrmDevice> device_;
 };

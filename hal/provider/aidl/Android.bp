@@ -35,23 +35,25 @@ cc_library_shared {
         "libcamera_metadata",
         "libcutils",
         "libfmq",
+        "libgralloctypes",
         "libhardware",
         "libhidlbase",
         "liblog",
         "libtinyxml2",
         "libutils",
+        "libui",
         "librvcam",
         "librvcam_wrapper",
         "vendor.rockchip.automotive.camera.rvcam@1.0",
     ],
     static_libs: [
-        "android.hardware.camera.common@1.0-helper",
+        "android.hardware.camera.common-helper",
     ],
-    export_include_dirs: ["."],
     header_libs: [
         "librvcam_headers",
         "librvcam_api_headers",
     ],
+    export_include_dirs: ["."],
     cflags: [
         "-Wno-error",
     ],
@@ -79,17 +81,19 @@ cc_defaults {
         "libcamera_metadata",
         "libcutils",
         "libfmq",
+        "libgralloctypes",
         "libhardware",
         "libhidlbase",
         "liblog",
         "libtinyxml2",
         "libutils",
+        "libui",
         "librvcam",
         "librvcam_wrapper",
         "vendor.rockchip.automotive.camera.rvcam@1.0",
     ],
     static_libs: [
-        "android.hardware.camera.common@1.0-helper",
+        "android.hardware.camera.common-helper",
     ],
     header_libs: [
         "librvcam_headers",
@@ -115,7 +119,13 @@ cc_binary {
 
 cc_library_shared {
     name: "camera.device-automotive-impl",
-    defaults: ["hidl_defaults", "rvcam_autcam_aidl_defaults", "rvcam_hwjpeg_defaults"],
+    defaults: [
+        "hidl_defaults",
+        "rvcam_autcam_aidl_defaults",
+        "rvcam_hwjpeg_defaults",
+        "rvcam_android_version_defaults",
+        "android.hardware.graphics.common-ndk_shared",
+    ],
     proprietary: true,
     srcs: [
         "AutomotiveCameraDevice.cpp",
@@ -127,7 +137,6 @@ cc_library_shared {
     shared_libs: [
         "android.hardware.camera.common-V1-ndk",
         "android.hardware.camera.device-V2-ndk",
-        "android.hardware.graphics.common-V4-ndk",
         "android.hardware.graphics.mapper@2.0",
         "android.hardware.graphics.mapper@3.0",
         "android.hardware.graphics.mapper@4.0",
@@ -147,6 +156,7 @@ cc_library_shared {
         "libsync",
         "libtinyxml2",
         "libutils",
+        "libui",
         "libyuv",
         "librvcam",
         "librvcam_wrapper",
@@ -154,7 +164,7 @@ cc_library_shared {
         "librga",
     ],
     static_libs: [
-        "android.hardware.camera.common@1.0-helper",
+        "android.hardware.camera.common-helper",
         "libaidlcommonsupport",
     ],
     header_libs: [

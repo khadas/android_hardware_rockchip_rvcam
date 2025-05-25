@@ -1,6 +1,6 @@
 /*
  *
- * Copyright (C) 2019-2024 Rockchip Electronics Co., Ltd. All Rights Reserved.
+ * Copyright (C) 2019-2025 Rockchip Electronics Co., Ltd. All Rights Reserved.
  *
  * This source code is protected under international copyright law.  All rights
  * reserved and protected by the copyright holders.
@@ -78,6 +78,9 @@ public:
 
     void setAffinity(int cpu);
     int getAffinity() noexcept;
+
+    static void setName(const std::string& name) noexcept;
+    static std::string getName() noexcept;
 
 private:
     void swap(Thread& other) noexcept {

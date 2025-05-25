@@ -493,6 +493,16 @@ bool AutomotiveCameraOfflineSession::OutputThread::threadLoop() {
             case PixelFormat::YCBCR_420_888:
             case PixelFormat::YCRCB_420_SP:
             case PixelFormat::YV12: {
+#if ANDROID_VERSION >= 15
+                ::android::Rect outRect{0, 0, static_cast<int32_t>(halBuf.width),
+                                      static_cast<int32_t>(halBuf.height)};
+                android_ycbcr outLayout =
+                        sHandleImporter.lockYCbCr(*(halBuf.bufPtr),
+                                                  static_cast<uint64_t>(halBuf.usage), outRect);
+                ALOGV("%s: outLayout y %p cb %p cr %p y_str %d c_str %d c_step %d", __FUNCTION__,
+                      outLayout.y, outLayout.cb, outLayout.cr, outLayout.ystride, outLayout.cstride,
+                      outLayout.chroma_step);
+#else
                 IMapper::Rect outRect{0, 0, static_cast<int32_t>(halBuf.width),
                                       static_cast<int32_t>(halBuf.height)};
                 YCbCrLayout outLayout =
@@ -501,6 +511,7 @@ bool AutomotiveCameraOfflineSession::OutputThread::threadLoop() {
                 ALOGV("%s: outLayout y %p cb %p cr %p y_str %d c_str %d c_step %d", __FUNCTION__,
                       outLayout.y, outLayout.cb, outLayout.cr, outLayout.yStride, outLayout.cStride,
                       outLayout.chromaStep);
+#endif
                 // Convert to output buffer size/format
                 uint32_t outputFourcc = getFourCcFromLayout(outLayout);
                 ALOGV("%s: converting to format %c%c%c%c", __FUNCTION__, outputFourcc & 0xFF,
@@ -513,7 +524,11 @@ bool AutomotiveCameraOfflineSession::OutputThread::threadLoop() {
                 dst.format = outputFourcc;
                 dst.width = halBuf.width;
                 dst.height = halBuf.height;
+#if ANDROID_VERSION >= 15
+                dst.wstride = outLayout.ystride;
+#else
                 dst.wstride = outLayout.yStride;
+#endif
                 dst.hstride = halBuf.height;
 
                 auto src = dst;

@@ -1,0 +1,9 @@
+on init
+    start v4l2_drm_rvc
+    setprop vendor.hwc.reserved_plane_name Esmart1-win0
+
+service v4l2_drm_rvc vendor/bin/v4l2_drm_rvc
+    class main
+    user root
+    group root camera
+    oneshot

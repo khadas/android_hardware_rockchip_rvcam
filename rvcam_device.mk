@@ -57,8 +57,6 @@ include hardware/rockchip/rvcam/hal/hidl/rvcam/server/sepolicy.mk
 PRODUCT_PACKAGES += \
     librvcam_wrapper
 
-include hardware/rockchip/rvcam/rvcam_wrapper/sepolicy.mk
-
 ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
     PRODUCT_PROPERTY_OVERRIDES += persist.vendor.rockchip.rvcam.wrapper.version=remote
     PRODUCT_PACKAGES += librvcam_remote
@@ -81,7 +79,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/hal/evs/app/config.json:$(TARGET_COPY_OUT_VENDOR)/etc/automotive/evs/config_override.json \
     $(LOCAL_PATH)/hal/evs/app/evs_configuration_override.xml:$(TARGET_COPY_OUT_VENDOR)/etc/automotive/evs/evs_configuration_override.xml
-include hardware/rockchip/rvcam/hal/evs/aidl/sepolicy/evsdriver.mk
+include hardware/rockchip/rvcam/hal/evs/aidl/sepolicy.mk
 
 else
 LOCAL_EVS_PROPERTIES ?= persist.automotive.evs.mode=1
@@ -142,13 +140,21 @@ BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/$(PRODU
 
 endif
 
-# RVCAM remote rvc test
+# RVCAM rvc test
 ifeq ($(strip $(SOONG_CONFIG_rvcam_has_rvc)), true)
+ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/examples/rvcam_remote_rvc_test/init.rvcam_remote_rvc_test.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.rvcam_remote_rvc_test.rc
 PRODUCT_PACKAGES += \
     rvcam_remote_rvc_test
 include hardware/rockchip/rvcam/examples/rvcam_remote_rvc_test/sepolicy.mk
+else
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/examples/v4l2_drm_rvc/init.v4l2_drm_rvc.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.v4l2_drm_rvc.rc
+PRODUCT_PACKAGES += \
+    v4l2_drm_rvc
+include hardware/rockchip/rvcam/examples/v4l2_drm_rvc/sepolicy.mk
+endif
 endif
 
 endif

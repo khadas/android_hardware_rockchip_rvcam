@@ -1,12 +1,28 @@
+bootstrap_go_package {
+    name: "soong-rvcam_prebuilt_library_default",
+    pkgPath: "android/soong/rvcam_prebuilt_library_default",
+    deps: [
+        "soong",
+        "soong-android",
+        "soong-cc",
+    ],
+    srcs: [
+          "rvcam_prebuilt_library_default.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+rvcam_prebuilt_library_default {
+    name: "rvcam_prebuilt_library_default"
+}
+
 cc_prebuilt_library {
     name: "librvcam",
+    defaults: ["rvcam_prebuilt_library_default"],
     proprietary: true,
     vendor: true,
     compile_multilib: "both",
     multilib: {
-        lib64: {
-            srcs: ["vendor/lib64/librvcam.so"],
-        },
         lib32: {
             srcs: ["vendor/lib/librvcam.so"],
         },
@@ -18,6 +34,14 @@ cc_prebuilt_library {
         "libui",
         "libdrm",
         "librga",
+        "libsync",
+        "libsync_vendor",
+        "libtinyxml2",
+        "libhidlbase",
+        "android.hardware.graphics.common@1.2",
+        "android.hardware.graphics.mapper@4.0",
+        "android.hardware.graphics.allocator@4.0",
+        "libgralloctypes",
     ],
     strip: {
         none: true,
@@ -83,10 +107,10 @@ cc_prebuilt_library {
     name: "librvcam_core",
     proprietary: true,
     vendor: true,
-    compile_multilib: "both",
+    compile_multilib: "64",
     multilib: {
-        lib32: {
-            srcs: ["vendor/lib/librvcam_core.so"],
+        lib64: {
+            srcs: ["vendor/lib64/librvcam_core.so"],
         },
     },
     shared_libs: [
@@ -106,7 +130,7 @@ cc_prebuilt_binary {
     soc_specific: true,
     vendor: true,
     relative_install_path: "hw",
-    compile_multilib: "32",
+    compile_multilib: "first",
     shared_libs: [
         "vendor.rockchip.automotive.camera.rvcam@1.0",
         "libbinder",

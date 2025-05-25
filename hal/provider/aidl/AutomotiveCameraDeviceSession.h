@@ -22,6 +22,9 @@
 #include <aidl/android/hardware/camera/device/BufferRequest.h>
 #include <aidl/android/hardware/camera/device/Stream.h>
 #include <android-base/unique_fd.h>
+#include <android/hardware/graphics/mapper/2.0/IMapper.h>
+#include <android/hardware/graphics/mapper/3.0/IMapper.h>
+#include <android/hardware/graphics/mapper/4.0/IMapper.h>
 #include <fmq/AidlMessageQueue.h>
 #include <rvcam/buf/frame_buffer.h>
 #include <rvcam/buf/frame_buffer_allocator.h>
@@ -67,6 +70,7 @@ using ::android::base::unique_fd;
 using ::android::hardware::camera::automotive::common::ExternalCameraConfig;
 using ::android::hardware::camera::automotive::common::SizeHasher;
 using ::android::hardware::camera::common::helper::SimpleThread;
+using ::android::hardware::graphics::mapper::V2_0::YCbCrLayout;
 using ::ndk::ScopedAStatus;
 
 using ::rockchip::rvcam::FrameBuffer;
