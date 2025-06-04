@@ -1,6 +1,5 @@
 build = [
     "Android.rvcam.bp",
-    "Android.vehicle.bp",
     "Android.remote.bp",
     "Android.wrapper.bp",
 ]
