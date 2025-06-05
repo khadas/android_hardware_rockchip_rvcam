@@ -48,6 +48,18 @@ else
   SOONG_CONFIG_rvcam_vhal_hal_version ?= hidl_2_0
 endif
 
+ifeq ($(strip $(SOONG_CONFIG_rvcam_has_hal3)), false)
+  SOONG_CONFIG_rvcam_autcam_hal_version := default
+endif
+
+ifeq ($(strip $(SOONG_CONFIG_rvcam_has_evs)), false)
+  SOONG_CONFIG_rvcam_evs_hal_version := default
+endif
+
+ifeq ($(strip $(SOONG_CONFIG_rvcam_has_vhal)), false)
+  SOONG_CONFIG_rvcam_vhal_hal_version := default
+endif
+
 ifeq (1,$(strip $(shell expr $(PLATFORM_SDK_VERSION) \>= 30)))
 	SOONG_CONFIG_rvcam_has_hwjpeg ?= true
 else

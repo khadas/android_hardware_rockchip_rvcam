@@ -42,17 +42,17 @@ soong_config_string_variable {
 
 soong_config_string_variable {
     name: "autcam_hal_version",
-    values: ["aidl_V1", "hidl_2_4"],
+    values: ["aidl_V1", "hidl_2_4", "default"],
 }
 
 soong_config_string_variable {
     name: "evs_hal_version",
-    values: ["aidl_V1", "hidl_1_1"],
+    values: ["aidl_V1", "hidl_1_1", "default"],
 }
 
 soong_config_string_variable {
     name: "vhal_hal_version",
-    values: ["hidl_2_0", "aidl_V1"],
+    values: ["hidl_2_0", "aidl_V1", "default"],
 }
 
 soong_config_string_variable {
@@ -193,6 +193,9 @@ rvcam_cc_defaults {
             hidl_2_4: {
                 enabled: true,
             },
+            default: {
+                enabled: false,
+            },
         },
     },
 }
@@ -205,6 +208,9 @@ rvcam_cc_defaults {
                 enabled: true,
             },
             hidl_2_4: {
+                enabled: false,
+            },
+            default: {
                 enabled: false,
             },
         },
@@ -221,6 +227,9 @@ rvcam_cc_defaults {
             hidl_1_1: {
                 enabled: true,
             },
+            default: {
+                enabled: false,
+            },
         },
     },
 }
@@ -233,6 +242,9 @@ rvcam_cc_defaults {
                 enabled: true,
             },
             hidl_1_1: {
+                enabled: false,
+            },
+            default: {
                 enabled: false,
             },
         },
@@ -249,6 +261,9 @@ rvcam_cc_defaults {
             hidl_2_0: {
                 enabled: true,
             },
+            default: {
+                enabled: false,
+            },
         },
     },
 }
@@ -258,9 +273,12 @@ rvcam_cc_defaults {
     soong_config_variables: {
         vhal_hal_version: {
             aidl_V1: {
-                enabled: false,
+                enabled: true,
             },
             hidl_2_0: {
+                enabled: false,
+            },
+            default: {
                 enabled: false,
             },
         },
