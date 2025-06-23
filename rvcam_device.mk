@@ -134,10 +134,10 @@ PRODUCT_PACKAGES += \
 
 include hardware/rockchip/rvcam/hal/vehicle/2.0/sepolicy/vhal.mk
 endif
-
+ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
 BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/$(PRODUCT_KERNEL_VERSION)/vehicle-core.ko
 BOARD_VENDOR_KERNEL_MODULES += hardware/rockchip/rvcam/drivers/prebuilts/$(PRODUCT_KERNEL_VERSION)/vehicle-dummy-hw.ko
-
+endif
 endif
 
 # RVCAM rvc test

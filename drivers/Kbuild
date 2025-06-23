@@ -1,1 +1,5 @@
+$(info BOARD_ROCKCHIP_VEHICLE_MOS: $(BOARD_ROCKCHIP_VEHICLE_MOS))
+ifeq ($(BOARD_ROCKCHIP_VEHICLE_MOS),true)
+$(info start to build vehicle-dummy)
 obj-m += vehicle-dummy/
+endif
