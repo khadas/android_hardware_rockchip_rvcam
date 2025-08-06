@@ -1,0 +1,2 @@
+/vendor/bin/rvcam_server                        u:object_r:hal_rvcam_exec:s0
+/dev/socket/rvcam_server                        u:object_r:hal_rvcam_socket:s0

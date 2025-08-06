@@ -20,6 +20,7 @@ soong_config_module_type {
         "is_mos",
     ],
     properties: [
+        "cppflags",
         "cflags",
         "srcs",
         "enabled",
@@ -63,11 +64,6 @@ soong_config_string_variable {
 soong_config_string_variable {
     name: "kernel_version",
     values: ["v4_19", "v5_10", "v6_1"],
-}
-
-soong_config_string_variable {
-    name: "system_version",
-    values: ["mos"],
 }
 
 rvcam_cc_defaults {

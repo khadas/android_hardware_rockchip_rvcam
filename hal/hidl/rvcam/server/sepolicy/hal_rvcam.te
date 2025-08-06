@@ -22,6 +22,11 @@ allow hal_rvcam_default hal_rvcam_data_file:dir rw_dir_perms;
 allow hal_rvcam_default hal_rvcam_data_file:file create_file_perms;
 allow hal_rvcam_default hal_rvcam_default:capability { sys_nice };
 
+allow hal_rvcam_default debugfs_sw_sync:dir { search };
+allow hal_rvcam_default sysfs:dir r_dir_perms;
+allow hal_rvcam_default sysfs:file r_file_perms;
+allow hal_rvcam_default sysfs_dev:file r_file_perms;
+
 get_prop(hal_rvcam_default, vendor_system_public_prop)
 set_prop(hal_rvcam_default, vendor_system_public_prop)
 

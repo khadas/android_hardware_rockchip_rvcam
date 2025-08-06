@@ -6,3 +6,9 @@
     ioprio rt 4
     capabilities SYS_NICE
     task_profiles CameraServiceCapacity MaxPerformance
+
+on property:vendor.rockchip.rvcam.server.ready=1
+    start vendor.camera.provider-aut
+
+on property:vendor.rockchip.rvcam.server.ready=0
+    stop vendor.camera.provider-aut

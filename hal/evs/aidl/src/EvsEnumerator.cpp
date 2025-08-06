@@ -875,7 +875,7 @@ int EvsEnumerator::evsRvcamInit() {
     rvcam_init.version = 0x10;
     rvcam_init.debug_tag = (char*)"evs_hal_client";
     rvcam_init.reserved[0] = 23; /* for rpmsg endpoint */
-
+    rvcam_init.timeout = 5 * 1000;  // 5s.
     std::unique_lock<std::mutex> lock(mInitStatusLock);
     if (!mRvcamInitialized) {
         ret = rvcam_initialize(&rvcam_init);

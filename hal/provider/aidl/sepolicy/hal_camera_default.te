@@ -5,3 +5,8 @@ allow hal_camera_default dmabuf_system_heap_device:chr_file rw_file_perms;
 allow hal_camera_default dmabuf_system_heap_device:lnk_file r_file_perms;
 
 set_prop(hal_camera_default, vendor_rvcam_prop)
+
+# Allow connection to rvcam socket
+allow hal_camera_default hal_rvcam_socket:sock_file { read write ioctl};
+allow hal_camera_default hal_rvcam_socket:unix_stream_socket { connectto read write};
+allowxperm hal_camera_default hal_rvcam_socket:unix_stream_socket ioctl 0x5451;

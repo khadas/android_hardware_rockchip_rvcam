@@ -53,6 +53,13 @@ PRODUCT_PRODUCT_PROPERTIES += persist.vendor.rockchip.rvcam.loglevel=1
 
 include hardware/rockchip/rvcam/hal/hidl/rvcam/server/sepolicy.mk
 
+# Capnproto packages
+include hardware/rockchip/rvcam/hal/capnproto/rvcam/sepolicy.mk
+PRODUCT_PACKAGES += \
+    librvcam_client \
+    libcapnproto \
+    rvcam_server
+
 # RVCAM wrapper for multi-system
 PRODUCT_PACKAGES += \
     librvcam_wrapper
@@ -94,6 +101,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/hal/evs/app/evs_configuration_override.xml:$(TARGET_COPY_OUT_VENDOR)/etc/automotive/evs/evs_configuration/evs_configuration_override.xml
 
 include hardware/rockchip/rvcam/hal/evs/1.1/sepolicy/evsdriver.mk
+
 endif
 
 endif
@@ -142,7 +150,7 @@ ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
 endif
 endif
 
-# RVCAM rvc test
+# RVCAM remote rvc test
 ifeq ($(strip $(SOONG_CONFIG_rvcam_has_rvc)), true)
 ifeq ($(strip $(BOARD_ROCKCHIP_VEHICLE_MOS)),true)
 PRODUCT_COPY_FILES += \

@@ -1,0 +1,10 @@
+service rvcam_server /vendor/bin/rvcam_server
+    class early_hal
+    priority 0
+    ioprio rt 0
+    user cameraserver
+    group camera drmrpc system
+    capabilities SYS_NICE
+    socket rvcam_server stream 0660 cameraserver camera u:object_r:hal_rvcam_socket:s0
+    onrestart setprop vendor.rockchip.rvcam.server.ready 0
+    disabled

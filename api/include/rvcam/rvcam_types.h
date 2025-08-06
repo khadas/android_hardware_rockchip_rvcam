@@ -242,6 +242,7 @@ typedef struct {
     unsigned int flags;
     unsigned int version;
     const char* debug_tag;
+    int64_t timeout;  // Timeout for initialization
     unsigned int reserved[4];
 } rvcam_init_t;
 
@@ -437,7 +438,8 @@ typedef enum {
     RVCAM_EVENT_RECOVERY = 1 << 6,          ///< Recovery in progress event
     RVCAM_EVENT_RECOVERY_SUCCESS = 1 << 7,  ///< Recovery successful event
     RVCAM_EVENT_ERROR_ABORTED = 1 << 8,     ///< Recovery failed event
-    RVCAM_EVENT_FRAME_FREEZE = 1 << 9  ///< Frozen frame event with rvcam_frame_freeze_t payload
+    RVCAM_EVENT_FRAME_FREEZE = 1 << 9,  ///< Frozen frame event with rvcam_frame_freeze_t payload
+    RVCAM_EVENT_HOST_READY = 1 << 10,   ///< Host ready event
 } rvcam_event_t;
 
 /// @brief Input Event payload definition

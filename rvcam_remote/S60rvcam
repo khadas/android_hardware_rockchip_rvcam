@@ -1,15 +1,18 @@
 #!/bin/sh
 
 SERVER_PATH="/usr/bin/rvcam_remote_server"
-LOG_FILE="/var/log/rvcam.log"
+PIDFILE="/var/run/rvcam_remote_server.pid"
+TAG="rvcam_remote_server"
 
 start_rvcam_server() {
-    export VENDOR_ROCKCHIP_RVCAM_LOGLEVEL=4
-    "$SERVER_PATH" &>"$LOG_FILE" &
+    export VENDOR_ROCKCHIP_RVCAM_LOGLEVEL=1
+    start-stop-daemon --start --quiet --background --make-pidfile \
+    --pidfile "$PIDFILE" --exec /bin/sh -- -c "$SERVER_PATH | logger -t $TAG"
 }
 
 stop_rvcam_server() {
-    killall rvcam_remote_server
+    start-stop-daemon --stop --quiet --pidfile "$PIDFILE" || true
+    rm -f "$PIDFILE"
 }
 
 case "$1" in
@@ -20,16 +23,12 @@ case "$1" in
         ;;
     stop)
         echo -n "Stopping rvcam_remote_server... "
-        stop_rvcam_server || true
+        stop_rvcam_server
         echo "done."
         ;;
     restart|reload)
         echo -n "Stopping rvcam_remote_server... "
         stop_rvcam_server
-
-        while pgrep -x rvcam_remote_server >/dev/null; do
-            sleep 0.1
-        done
         echo "done."
 
         echo -n "Starting rvcam_remote_server... "

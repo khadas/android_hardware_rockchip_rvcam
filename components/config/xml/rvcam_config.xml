@@ -118,6 +118,12 @@
       <inputMap camId="12">
         <inputSrc cameraId="1" channelId="0" streamId="0"/>
       </inputMap>
+      <inputMap camId="98">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
+      <inputMap camId="99">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
     </inputMapping>
   </board>
   <board name="Rockchip RK3588 VEHICLE EVB V22 Board">
@@ -246,6 +252,12 @@
       <inputMap camId="12">
         <inputSrc cameraId="1" channelId="0" streamId="0"/>
       </inputMap>
+      <inputMap camId="98">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
+      <inputMap camId="99">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
     </inputMapping>
   </board>
   <board name="Rockchip RK3588 VEHICLE EVB V21 Board">
@@ -343,6 +355,12 @@
       <inputMap camId="11">
         <inputSrc cameraId="0" channelId="3" streamId="0"/>
       </inputMap>
+      <inputMap camId="98">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
+      <inputMap camId="99">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
     </inputMapping>
   </board>
   <board name="Rockchip RK3588 VEHICLE EVB V20 Board">
@@ -439,6 +457,12 @@
       </inputMap>
       <inputMap camId="11">
         <inputSrc cameraId="0" channelId="3" streamId="0"/>
+      </inputMap>
+      <inputMap camId="98">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
+      <inputMap camId="99">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
       </inputMap>
     </inputMapping>
   </board>
@@ -794,6 +818,12 @@
       <inputMap camId="12">
         <inputSrc cameraId="1" channelId="0" streamId="0"/>
       </inputMap>
+      <inputMap camId="98">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
+      <inputMap camId="99">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
     </inputMapping>
   </board>
   <board name="Rockchip RK3576 VEHICLE EVB V20 MOS LINUX Board">
@@ -1013,6 +1043,12 @@
       </inputMap>
       <inputMap camId="11">
         <inputSrc cameraId="0" channelId="3" streamId="0"/>
+      </inputMap>
+      <inputMap camId="98">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
+      </inputMap>
+      <inputMap camId="99">
+        <inputSrc cameraId="0" channelId="0" streamId="0"/>
       </inputMap>
     </inputMapping>
   </board>

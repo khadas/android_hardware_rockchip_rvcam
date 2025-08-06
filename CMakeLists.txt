@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2019-2024 Rockchip Electronics Co., Ltd. All Rights Reserved.
+# Copyright (C) 2019-2025 Rockchip Electronics Co., Ltd. All Rights Reserved.
 #
 # This source code is protected under international copyright law.  All rights
 # reserved and protected by the copyright holders.
@@ -90,6 +90,16 @@ add_library(rvcam_remote SHARED IMPORTED)
 set_target_properties(rvcam_remote PROPERTIES
     IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/prebuilts/Linux/usr/lib/librvcam_remote.so
 )
+
+if(RVCAM_TARGET_SOC STREQUAL "rk3588")
+    add_definitions(-DRK3588)
+elseif(RVCAM_TARGET_SOC STREQUAL "rk3576")
+    add_definitions(-DRK3576)
+elseif(RVCAM_TARGET_SOC STREQUAL "rk3568")
+    add_definitions(-DRK3568)
+elseif(RVCAM_TARGET_SOC STREQUAL "rk3358")
+    add_definitions(-DRK3358)
+endif()
 
 add_subdirectory(components)
 add_subdirectory(prebuilts)

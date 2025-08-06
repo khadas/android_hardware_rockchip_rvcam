@@ -54,7 +54,7 @@ cc_binary {
         "libyuv",
         "librga",
         "librvcam",
-        "librvcam_wrapper",
+        "librvcam_client",
         "vendor.rockchip.automotive.camera.rvcam@1.0",
     ],
     static_libs: [

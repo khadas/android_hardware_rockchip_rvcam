@@ -43,7 +43,7 @@ cc_library_shared {
         "libutils",
         "libui",
         "librvcam",
-        "librvcam_wrapper",
+        "librvcam_client",
         "vendor.rockchip.automotive.camera.rvcam@1.0",
     ],
     static_libs: [
@@ -89,7 +89,7 @@ cc_defaults {
         "libutils",
         "libui",
         "librvcam",
-        "librvcam_wrapper",
+        "librvcam_client",
         "vendor.rockchip.automotive.camera.rvcam@1.0",
     ],
     static_libs: [
@@ -159,7 +159,7 @@ cc_library_shared {
         "libui",
         "libyuv",
         "librvcam",
-        "librvcam_wrapper",
+        "librvcam_client",
         "vendor.rockchip.automotive.camera.rvcam@1.0",
         "librga",
     ],

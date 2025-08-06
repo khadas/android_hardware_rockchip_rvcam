@@ -8,3 +8,8 @@ service evs_rvcam_driver /vendor/bin/hw/android.hardware.automotive.evs-rvcam
     onrestart restart evsmanagerd
     disabled
 
+on property:vendor.rockchip.rvcam.server.ready=1
+    start evs_rvcam_driver
+
+on property:vendor.rockchip.rvcam.server.ready=0
+    stop evs_rvcam_driver

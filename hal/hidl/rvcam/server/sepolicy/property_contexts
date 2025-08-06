@@ -1,3 +1,5 @@
-vendor.rockchip.rvcam.start.count   u:object_r:vendor_rvcam_prop:s0
-vendor.rockchip.rvcam.version       u:object_r:vendor_rvcam_prop:s0
-vendor.rockchip.rvcam.build_id      u:object_r:vendor_rvcam_prop:s0
+vendor.rockchip.rvcam.start.count    u:object_r:vendor_rvcam_prop:s0
+vendor.rockchip.rvcam.version        u:object_r:vendor_rvcam_prop:s0
+vendor.rockchip.rvcam.build_id       u:object_r:vendor_rvcam_prop:s0
+vendor.rockchip.rvcam.force.operator u:object_r:vendor_rvcam_prop:s0
+vendor.rockchip.rvcam.server.ready   u:object_r:vendor_rvcam_prop:s0

@@ -4,6 +4,7 @@ on early-init
     insmod /vendor/lib/modules/vehicle-dummy-hw.ko
 
 on init
+    start rvcam_server
     start servicemanager
     start vendor.gralloc-v1
     start vendor.rockchip_hwcproxy_aidl
@@ -11,9 +12,9 @@ on init
     start surfaceflinger
     start vendor.rvcam-1-0
     start vendor.vehicle-hal-rvcam
-    start automotive_display
+    start cardisplayproxyd
     start evs_rvcam_driver
-    start evs_manager
+    start evsmanagerd
     start evs_app
 
 on post-fs-data
@@ -23,14 +24,14 @@ on post-fs-data
 # A property to enable EVS services conditionally
 on property:persist.automotive.evs.mode=0
     # stop EVS and automotive display services
-    stop automotive_display
+    stop cardisplayproxyd
     stop evs_rvcam_driver
-    stop evs_manager
+    stop evsmanagerd
     stop evs_app
 
 on property:persist.automotive.evs.mode=1
     # start EVS and automotive display services
-    start automotive_display
+    start cardisplayproxyd
     start evs_rvcam_driver
-    start evs_manager
+    start evsmanagerd
     start evs_app

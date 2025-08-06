@@ -17,7 +17,6 @@ SOONG_CONFIG_rvcam += \
 	has_hwjpeg \
 	has_fence \
 	is_mos
-
 SOONG_CONFIG_rvcam_board ?= evb_v22
 SOONG_CONFIG_rvcam_has_hal3 ?= true
 SOONG_CONFIG_rvcam_has_evs ?= true
@@ -28,7 +27,7 @@ SOONG_CONFIG_rvcam_kernel_version ?= v6_1
 SOONG_CONFIG_rvcam_soc ?= rk3576
 SOONG_CONFIG_rvcam_is_mos ?= false
 
-ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \>= 15)))
+ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \== 15)))
   SOONG_CONFIG_rvcam_android_version ?= v
 endif
 ifeq (1, $(strip $(shell expr $(PLATFORM_VERSION) \== 14)))
@@ -46,6 +45,10 @@ else
   SOONG_CONFIG_rvcam_autcam_hal_version ?= hidl_2_4
   SOONG_CONFIG_rvcam_evs_hal_version ?= hidl_1_1
   SOONG_CONFIG_rvcam_vhal_hal_version ?= hidl_2_0
+endif
+
+ifneq ($(strip $(TARGET_BOARD_PLATFORM_PRODUCT)),car)
+  SOONG_CONFIG_rvcam_has_vhal := false
 endif
 
 ifeq ($(strip $(SOONG_CONFIG_rvcam_has_hal3)), false)

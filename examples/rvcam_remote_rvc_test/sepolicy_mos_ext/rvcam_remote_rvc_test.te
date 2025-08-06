@@ -1,0 +1,4 @@
+allow rvcam_remote_rvc_test sysfs_rpmsg_device:dir { read search open };
+allow rvcam_remote_rvc_test sysfs_rpmsg_device:file rw_file_perms;
+allow rvcam_remote_rvc_test sysfs_rpmsg_device:lnk_file r_file_perms;
+allow rvcam_remote_rvc_test sysfs_rpmsg_device:chr_file rw_file_perms;

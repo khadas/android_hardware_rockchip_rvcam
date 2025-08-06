@@ -1,12 +1,18 @@
 type rvcam_remote_rvc_test, domain;
 type rvcam_remote_rvc_test_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(rvcam_remote_rvc_test)
-
-allow rvcam_remote_rvc_test sysfs_rpmsg_device:dir { read search open };
-allow rvcam_remote_rvc_test sysfs_rpmsg_device:file rw_file_perms;
-allow rvcam_remote_rvc_test sysfs_rpmsg_device:lnk_file r_file_perms;
-allow rvcam_remote_rvc_test sysfs_rpmsg_device:chr_file rw_file_perms;
+hal_client_domain(rvcam_remote_rvc_test, hal_graphics_allocator);
 
 allow rvcam_remote_rvc_test dmabuf_system_heap_device:dir { search };
 allow rvcam_remote_rvc_test dmabuf_system_heap_device:chr_file rw_file_perms;
 allow rvcam_remote_rvc_test dmabuf_system_heap_device:lnk_file r_file_perms;
+
+allow rvcam_remote_rvc_test vendor_system_public_prop:file { open read getattr map };
+allow rvcam_remote_rvc_test hal_rvcam_hwservice:hwservice_manager { find };
+allow rvcam_remote_rvc_test rga_device:chr_file { read open ioctl write };
+allow rvcam_remote_rvc_test gpu_device:chr_file rw_file_perms;
+allow rvcam_remote_rvc_test gpu_device:dir search;
+allow rvcam_remote_rvc_test rvcam_remote_rvc_test:capability { sys_nice };
+
+binder_call(rvcam_remote_rvc_test, hal_rvcam_default)
+binder_call(hal_rvcam_default, rvcam_remote_rvc_test)

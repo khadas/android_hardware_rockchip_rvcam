@@ -153,3 +153,46 @@ cc_prebuilt_binary {
     },
     check_elf_files: false,
 }
+
+cc_prebuilt_library {
+    name: "librvcam_client",
+    proprietary: true,
+    vendor: true,
+    compile_multilib: "both",
+    multilib: {
+        lib64: {
+            srcs: ["vendor/lib64/librvcam_client.so"],
+        },
+        lib32: {
+            srcs: ["vendor/lib/librvcam_client.so"],
+        },
+    },
+    shared_libs: [
+        "librvcam",
+        "libcutils",
+        "libsync",
+    ],
+    strip: {
+        none: true,
+    },
+    check_elf_files: false,
+}
+
+cc_prebuilt_binary {
+    name:"rvcam_server",
+    soc_specific: true,
+    vendor: true,
+    compile_multilib: "first",
+    shared_libs: [
+        "librvcam",
+        "librvcam_wrapper",
+        "libcutils",
+        "libsync",
+    ],
+    srcs: ["vendor/bin/rvcam_server"],
+    init_rc: ["vendor/etc/init/rvcam_server.rc"],
+    strip: {
+        none: true,
+    },
+    check_elf_files: false,
+}

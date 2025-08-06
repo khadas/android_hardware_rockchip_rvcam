@@ -13,13 +13,10 @@ cc_prebuilt_library {
         },
     },
     shared_libs: [
-        "vendor.rockchip.automotive.camera.rvcam@1.0",
         "libbase",
         "libcutils",
         "libutils",
-        "libhidlbase",
-        "librvcam",
-        "librvcam_client@1.0",
+        "liblog",
     ],
     strip: {
         none: true,

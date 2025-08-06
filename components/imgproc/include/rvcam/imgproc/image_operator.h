@@ -1,6 +1,6 @@
 /*
  *
- * Copyright (C) 2019-2023 Rockchip Electronics Co., Ltd. All Rights Reserved.
+ * Copyright (C) 2019-2024 Rockchip Electronics Co., Ltd. All Rights Reserved.
  *
  * This source code is protected under international copyright law.  All rights
  * reserved and protected by the copyright holders.

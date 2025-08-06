@@ -216,6 +216,8 @@ static int drmGetPlaneProperty(const std::shared_ptr<DrmDevice>& dev, drmModePla
             plane_prop->crtc_h = prop.get()->prop_id;
         } else if (!strcmp(prop.get()->name, "ZPOS")) {
             plane_prop->zpos = prop.get()->prop_id;
+        } else if (!strcmp(prop.get()->name, "zpos")) {
+            plane_prop->zpos = prop.get()->prop_id;
         }
     }
 
@@ -408,23 +410,14 @@ int main(int argc, char** argv) {
 
     rvcam_init_t params{};
     params.reserved[0] = 21;
+    params.timeout = -1;
     ret = rvcam_initialize(&params);
     if (ret) {
         LOG_ERROR("rvcam_test", "failed to rvcam_initialize");
         cleanup_resources();
         return ret;
     }
-
-    unsigned int queryNumInputs = 0;
-    while (!queryNumInputs) {
-        ret = rvcam_query_inputs(NULL, 0, &queryNumInputs);
-        if (ret || queryNumInputs == 0) {
-            continue;
-        } else {
-            break;
-        }
-    }
-
+    
     g_handle = rvcam_open(CAPTURE_DEVICE);
     if (g_handle == nullptr) {
         LOG_ERROR("rvcam_test", "failed to rvcam_open");
@@ -520,6 +513,7 @@ int main(int argc, char** argv) {
     DRM_ATOMIC_ADD_PROP(req.get(), crtc.get()->crtc_id, crtc_prop.mode_id, blob.get()->id());
     DRM_ATOMIC_ADD_PROP(req.get(), connector.get()->connector_id, conn_prop.crtc_id,
                         crtc.get()->crtc_id);
+    DRM_ATOMIC_ADD_PROP(req.get(), primary_plane.get()->plane_id, primary_plane_prop.zpos, 4);
 
     uint32_t flags = 0;
     flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
@@ -560,6 +554,16 @@ int main(int argc, char** argv) {
     for (int i = 0; i < BUFFER_NUM; i++) {
         FrameBuffer* b = nullptr;
         [[maybe_unused]] auto ret = g_allocator.Allocate(info, &b);
+        if (ret) {
+            LOG_WARNING("rvcam_test", "failed to allocate framebuffer using kPrivate3");
+            info.flags &= ~(uint64_t)FrameBufferUsage::kPrivate3;
+            ret = g_allocator.Allocate(info, &b);
+            if (ret) {
+                LOG_ERROR("rvcam_test", "failed to allocate framebuffer");
+                cleanup_resources();
+                return -ENODEV;
+            }
+        }
         g_buffers[i] = std::move(std::unique_ptr<FrameBuffer>(b));
     }
 

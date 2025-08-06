@@ -99,7 +99,6 @@ int AutomotiveCameraDevice::rvcamInit() {
     rvcam_init_t rvcam_init = {};
     rvcam_init.version = 0x10;
     rvcam_init.debug_tag = const_cast<char*>("provider_client");
-
     std::unique_lock<std::mutex> lock(mInitStatusLock);
     if (!mRvcamInitialized) {
         ret = rvcam_initialize(&rvcam_init);

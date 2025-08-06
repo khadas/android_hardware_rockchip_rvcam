@@ -1,0 +1,25 @@
+type rvcam_rvc_egl_u, domain;
+type rvcam_rvc_egl_u_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(rvcam_rvc_egl_u)
+hal_client_domain(rvcam_rvc_egl_u, hal_graphics_allocator);
+hal_client_domain(rvcam_rvc_egl_u, hal_configstore)
+
+allow rvcam_rvc_egl_u vendor_system_public_prop:file { open read getattr map };
+allow rvcam_rvc_egl_u graphics_config_writable_prop:file { open read getattr map };
+allow rvcam_rvc_egl_u graphics_config_prop:file { open read getattr map };
+allow rvcam_rvc_egl_u rga_device:chr_file { read open ioctl write };
+allow rvcam_rvc_egl_u gpu_device:chr_file rw_file_perms;
+allow rvcam_rvc_egl_u gpu_device:dir { search };
+allow rvcam_rvc_egl_u rvcam_rvc_egl_u:capability { sys_nice };
+allow rvcam_rvc_egl_u init:unix_stream_socket {connectto};
+allow rvcam_rvc_egl_u hal_graphics_composer_default:fd { use };
+allow rvcam_rvc_egl_u fwk_automotive_display_service:service_manager { find };
+allow rvcam_rvc_egl_u hal_rvcam_hwservice:hwservice_manager { find };
+allow rvcam_rvc_egl_u hidl_token_hwservice:hwservice_manager { find };
+#allow rvcam_rvc_egl_u debugfs_gpu_mem:dir { search };
+allow rvcam_rvc_egl_u property_socket:sock_file { write };
+
+binder_call(rvcam_rvc_egl_u, automotive_display_service_server)
+binder_call(rvcam_rvc_egl_u, hal_rvcam_default)
+binder_call(hal_rvcam_default, rvcam_rvc_egl_u)
+binder_use(rvcam_rvc_egl_u)

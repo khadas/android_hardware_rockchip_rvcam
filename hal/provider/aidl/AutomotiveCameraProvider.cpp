@@ -350,7 +350,7 @@ int AutomotiveCameraProvider::rvcamInit() {
     rvcam_init.version = 0x10;
     rvcam_init.debug_tag = const_cast<char*>("provider_client");
     rvcam_init.reserved[0] = 22; /* for rpmsg endpoint */
-
+    rvcam_init.timeout = 5 * 1000;  // 5 seconds timeout
     std::unique_lock<std::mutex> lock(mInitStatusLock);
     if (!mRvcamInitialized) {
         ret = rvcam_initialize(&rvcam_init);
@@ -401,7 +401,7 @@ int AutomotiveCameraProvider::rvcamQueryInputs(
 
                 snprintf(camera_name, sizeof(camera_name), "/dev/video%d",
                          mRvcamInputList[i].vir_id);
-                if (ignored_devices.count(std::to_string(i)) == 0) {
+                if (ignored_devices.count(std::to_string(mRvcamInputList[i].vir_id)) == 0) {
                     provider->deviceAdded(camera_name);
                     captureCount++;
                 }

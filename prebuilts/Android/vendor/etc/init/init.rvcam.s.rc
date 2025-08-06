@@ -4,6 +4,7 @@ on early-init
     insmod /vendor/lib/modules/vehicle-dummy-hw.ko
 
 on init
+    start rvcam_server
     start servicemanager
     start vendor.rvcam-1-0
     start vendor.hwcomposer-2-1

@@ -3280,10 +3280,17 @@ std::unique_ptr<V4L2Frame> AutomotiveCameraDeviceSession::dequeueV4l2FrameLocked
         *shutterTs = info.timestamp;
     } else {
         *shutterTs = systemTime(SYSTEM_TIME_MONOTONIC);
-        ALOGE("%s: timestamp %llu is not increasing! using system timestamp %llu", __FUNCTION__,
+        ALOGW("%s: V4L2 timestamp %llu is not increasing! using system timestamp %llu", __FUNCTION__,
               info.timestamp, *shutterTs);
     }
     preTimestamp = info.timestamp;
+
+    nsecs_t currentTime = 0;
+    if (*shutterTs > (currentTime = systemTime(SYSTEM_TIME_MONOTONIC))) {
+        *shutterTs = systemTime(SYSTEM_TIME_MONOTONIC);
+        ALOGW("%s: V4L2 timestamp %llu is ahead of current timestamp! using current timestamp %llu", __FUNCTION__,
+              info.timestamp, *shutterTs);
+    }
 
     {
         std::lock_guard<std::mutex> lk(mV4l2BufferLock);
@@ -3377,10 +3384,17 @@ std::unique_ptr<V4L2Frame> AutomotiveCameraDeviceSession::dequeueV4l2FrameLocked
         *shutterTs = info.timestamp;
     } else {
         *shutterTs = systemTime(SYSTEM_TIME_MONOTONIC);
-        ALOGE("%s: timestamp %llu is not increasing! using system timestamp %llu", __FUNCTION__,
+        ALOGW("%s: V4L2 timestamp %llu is not increasing! using system timestamp %llu", __FUNCTION__,
               info.timestamp, *shutterTs);
     }
     preTimestamp = info.timestamp;
+
+    nsecs_t currentTime = 0;
+    if (*shutterTs > (currentTime = systemTime(SYSTEM_TIME_MONOTONIC))) {
+        *shutterTs = systemTime(SYSTEM_TIME_MONOTONIC);
+        ALOGW("%s: V4L2 timestamp %llu is ahead of current timestamp! using current timestamp %llu", __FUNCTION__,
+              info.timestamp, *shutterTs);
+    }
 
     CAMERA_ATRACE_END();
     v4l2_buffer buffer{};

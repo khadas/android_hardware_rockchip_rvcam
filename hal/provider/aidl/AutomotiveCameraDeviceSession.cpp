@@ -54,9 +54,10 @@
 
 using android::hardware::camera::device::implementation::AutomotiveCameraDeviceSession;
 namespace detail {
+#if 0
 void rvcamEventCallback(rvcam_hndl_t hndl, rvcam_hndl_t ctx, rvcam_event_t event_id,
                         rvcam_event_payload_t* p_payload) {
-#if 0
+
     ::rockchip::rvcam::HidlClient* client = reinterpret_cast<::rockchip::rvcam::HidlClient*>(hndl);
     int stream_id = client->GetStreamId();
     AutomotiveCameraDeviceSession* cam = static_cast<AutomotiveCameraDeviceSession*>(ctx);
@@ -66,8 +67,8 @@ void rvcamEventCallback(rvcam_hndl_t hndl, rvcam_hndl_t ctx, rvcam_event_t event
     } else {
         cam->rvcamCallbackImpl(stream_id, event_id, p_payload);
     }
-#endif
 }
+#endif
 
 }  // namespace detail
 
@@ -1938,7 +1939,7 @@ int AutomotiveCameraDeviceSession::configureV4l2StreamLocked(const SupportedV4L2
         }
     }
 
-    // VIDIOC_STREAMON: start streaming
+#if 0
     rvcam_param_value_t param_value;
     rvcam_stream_event_cb_info_t info;
     info.cb = static_cast<rvcam_stream_event_cb_t>(detail::rvcamEventCallback);
@@ -1949,7 +1950,9 @@ int AutomotiveCameraDeviceSession::configureV4l2StreamLocked(const SupportedV4L2
         ALOGE("rvcam_s_param failed");
         return -1;
     }
+#endif
 
+    // VIDIOC_STREAMON: start streaming
     ret = rvcam_start(mRvcamContext);
     if (ret != OK) {
         ALOGE("rvcam_start failed");
@@ -1999,10 +2002,17 @@ std::unique_ptr<V4L2Frame> AutomotiveCameraDeviceSession::dequeueV4l2FrameLocked
         *shutterTs = info.timestamp;
     } else {
         *shutterTs = systemTime(SYSTEM_TIME_MONOTONIC);
-        ALOGE("%s: timestamp %llu is not increasing! using system timestamp %llu", __FUNCTION__,
+        ALOGW("%s: V4L2 timestamp %llu is not increasing! using system timestamp %llu", __FUNCTION__,
               info.timestamp, *shutterTs);
     }
     preTimestamp = info.timestamp;
+
+    nsecs_t currentTime = 0;
+    if (*shutterTs > (currentTime = systemTime(SYSTEM_TIME_MONOTONIC))) {
+        *shutterTs = systemTime(SYSTEM_TIME_MONOTONIC);
+        ALOGW("%s: V4L2 timestamp %llu is ahead of current timestamp! using current timestamp %llu", __FUNCTION__,
+              info.timestamp, *shutterTs);
+    }
 
     {
         std::lock_guard<std::mutex> lk(mV4l2BufferLock);
@@ -2087,10 +2097,17 @@ std::unique_ptr<V4L2Frame> AutomotiveCameraDeviceSession::dequeueV4l2FrameLocked
         *shutterTs = info.timestamp;
     } else {
         *shutterTs = systemTime(SYSTEM_TIME_MONOTONIC);
-        ALOGE("%s: timestamp %llu is not increasing! using system timestamp %llu", __FUNCTION__,
+        ALOGW("%s: V4L2 timestamp %llu is not increasing! using system timestamp %llu", __FUNCTION__,
               info.timestamp, *shutterTs);
     }
     preTimestamp = info.timestamp;
+
+    nsecs_t currentTime = 0;
+    if (*shutterTs > (currentTime = systemTime(SYSTEM_TIME_MONOTONIC))) {
+        *shutterTs = systemTime(SYSTEM_TIME_MONOTONIC);
+        ALOGW("%s: V4L2 timestamp %llu is ahead of current timestamp! using current timestamp %llu", __FUNCTION__,
+              info.timestamp, *shutterTs);
+    }
 
     CAMERA_ATRACE_END();
     v4l2_buffer buffer{};

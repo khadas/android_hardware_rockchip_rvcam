@@ -22,3 +22,8 @@ allow hal_evs_default sysfs:dir r_dir_perms;
 allow hal_evs_default sysfs:file r_file_perms;
 
 set_prop(hal_evs_default, vendor_rvcam_prop)
+
+# Allow connection to rvcam socket
+allow hal_evs_default hal_rvcam_socket:sock_file { read write ioctl};
+allow hal_evs_default hal_rvcam_socket:unix_stream_socket { connectto read write};
+allowxperm hal_evs_default hal_rvcam_socket:unix_stream_socket ioctl 0x5451;

@@ -13,7 +13,7 @@ cc_binary{
         "liblog",
         "libdrm",
         "librvcam",
-        "librvcam_wrapper",
+        "librvcam_client",
     ],
 
     header_libs: [

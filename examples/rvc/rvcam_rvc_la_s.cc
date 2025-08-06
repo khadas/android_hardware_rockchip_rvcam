@@ -160,7 +160,7 @@ public:
 
     void SetUpRvcam() {
         /** Initialization */
-        rvcam_init_t init_param = {0, 1, "rvcam_rvc", {0}};
+        rvcam_init_t init_param = {};
         int ret = rvcam_initialize(&init_param);
         ASSERT_EQ(OK, ret);
 

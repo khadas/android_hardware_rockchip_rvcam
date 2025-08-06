@@ -7,6 +7,27 @@ export TARGET_ISP_VERSION=39
 export TARGET_ARCH=aarch64
 export TARGET_LIBC=glibc
 
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -s|--soc)
+            TARGET_SOC="$2"
+            shift 2
+            ;;
+        -h|--help)
+            echo "Usage: $0 [options]"
+            echo "Options:"
+            echo "  -s, --soc <soc>       Target SoC (default: rk3576)"
+            echo "  -h, --help            Show this help message"
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1"
+            exit 1
+            ;;
+    esac
+done
+
+
 export TOPDIR=$(pwd)
 export TOOLCHAIN_ROOT_DIR=$TOPDIR/../../prebuilts/gcc/linux-x86
 export BUILD_HOST_DIR=$TOOLCHAIN_ROOT_DIR/aarch64/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu
@@ -40,6 +61,7 @@ cmake -G Ninja \
   -DARCH=${TARGET_ARCH} \
   -DISP_HW_VERSION=-DISP_HW_V${TARGET_ISP_VERSION} \
   -DBUILD_IN_RVCAM=TRUE \
+  -DRVCAM_TARGET_SOC=${TARGET_SOC} \
   $SOURCE_PATH && \
 ninja && \
 ninja install && \

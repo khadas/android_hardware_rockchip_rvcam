@@ -1,0 +1,9 @@
+on init
+    start rvcam_rvc_egl_u
+    setprop vendor.hwc.reserved_plane_name Esmart1-win0
+
+service rvcam_rvc_egl_u vendor/bin/rvcam_rvc_egl_u
+    class main
+    user root
+    group root camera
+    oneshot

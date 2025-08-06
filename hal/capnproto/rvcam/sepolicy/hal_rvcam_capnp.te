@@ -1,0 +1,44 @@
+type hal_rvcam, domain;
+
+type hal_rvcam_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(hal_rvcam)
+
+# Basic device access
+allow hal_rvcam device:dir { open read watch};
+allow hal_rvcam video_device:chr_file rw_file_perms;
+allow hal_rvcam gpu_device:chr_file rw_file_perms;
+allow hal_rvcam gpu_device:dir search;
+allow hal_rvcam rga_device:chr_file { read open ioctl write };
+allow hal_rvcam hal_rvcam_data_file:dir rw_dir_perms;
+allow hal_rvcam hal_rvcam_data_file:file create_file_perms;
+
+# Socket
+allow init hal_rvcam_socket:sock_file { create setattr };
+allow init hal_rvcam_socket:unix_stream_socket { create bind };
+allow hal_rvcam hal_rvcam_socket:sock_file { read write ioctl getattr };
+allow hal_rvcam hal_rvcam_socket:unix_stream_socket { read write listen accept getopt setopt getattr ioctl};
+allowxperm hal_rvcam hal_rvcam_socket:unix_stream_socket ioctl 0x5451;
+
+# FDs
+allow cameraserver hal_rvcam:fd use;
+allow system_app hal_rvcam:fd use;
+allow surfaceflinger hal_rvcam:fd use;
+allow hal_rvcam hal_graphics_allocator_default:fd use;
+
+allow hal_rvcam hal_rvcam:capability { sys_nice };
+
+allow hal_rvcam system_data_file:dir { search };
+allow hal_rvcam sysfs_board_model:file rw_file_perms;
+
+get_prop(hal_rvcam, vendor_rvcam_prop)
+set_prop(hal_rvcam, vendor_rvcam_prop)
+
+get_prop(hal_rvcam, vendor_system_public_prop)
+
+allow hal_rvcam sysfs:dir { open search read getattr };
+allow hal_rvcam sysfs:file { read getattr open };
+
+allow hal_rvcam dmabuf_system_heap_device:dir { search };
+allow hal_rvcam dmabuf_system_heap_device:chr_file rw_file_perms;
+allow hal_rvcam dmabuf_system_heap_device:lnk_file r_file_perms;
